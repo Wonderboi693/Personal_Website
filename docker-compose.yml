@@ -1,0 +1,83 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-portfolio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-portfolio_rag}
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-portfolio} -d ${POSTGRES_DB:-portfolio_rag}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - portfolio-net
+
+  mcp-servers:
+    build:
+      context: .
+      dockerfile: mcp-servers/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://portfolio:change_me_local_dev@db:5432/portfolio_rag}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-2}
+    volumes:
+      - ./.git:/app/.git:ro
+      - ./content:/app/content
+      - ./logs:/app/logs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - portfolio-net
+
+  agent-harness:
+    build:
+      context: .
+      dockerfile: agent-harness/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://portfolio:change_me_local_dev@db:5432/portfolio_rag}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_REASONING_MODEL: ${GEMINI_REASONING_MODEL:-gemini-4-neon}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-4-neon}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_REASONING_MODEL: ${OLLAMA_REASONING_MODEL:-qwen3:8b}
+      MCP_RAG_URL: ${MCP_RAG_URL:-http://mcp-servers:8001/sse}
+      MCP_OPS_URL: ${MCP_OPS_URL:-http://mcp-servers:8002/sse}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+      mcp-servers:
+        condition: service_started
+    networks:
+      - portfolio-net
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      VITE_API_URL: http://localhost:8000
+    depends_on:
+      - agent-harness
+    networks:
+      - portfolio-net
+
+volumes:
+  pgdata:
+
+networks:
+  portfolio-net:
+    driver: bridge

@@ -112,10 +112,63 @@ export interface AgentExecutionTrace {
   contract: AgentOutputContract;
 }
 
+export interface Citation {
+  project_slug?: string | null;
+  title?: string | null;
+  section_title?: string | null;
+  source_path?: string | null;
+  rrf_score?: number | null;
+}
+
+export interface TraceEvent {
+  event: string;
+  run_id: string;
+  trace_id: string;
+  timestamp: string;
+  latency_ms: number;
+  input_tokens: number;
+  output_tokens: number;
+  iteration?: number;
+  tool?: string;
+  model?: string;
+  status?: string;
+  error?: string;
+  [key: string]: unknown;
+}
+
+export interface ChatApiResponse {
+  answer: string;
+  citations: Citation[];
+  trace: TraceEvent[];
+  status: string;
+  trace_id: string;
+}
+
+export interface WorkflowReportResponse {
+  status: string;
+  filename: string;
+  verdict: ReviewerVerdictStatus;
+  score: number;
+  blocking_issues: string[];
+  saved: boolean;
+  trace_id: string;
+  markdown: string;
+}
+
+export interface HealthResponse {
+  status: string;
+  postgres: string;
+  mcp_servers: Record<string, string>;
+}
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
+  citations?: Citation[];
+  traceEvents?: TraceEvent[];
+  status?: string;
+  traceId?: string;
   trace?: AgentExecutionTrace;
 }

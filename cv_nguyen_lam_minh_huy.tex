@@ -1,0 +1,109 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.55in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\pagenumbering{gobble}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\definecolor{accent}{HTML}{1F2937}
+\definecolor{muted}{HTML}{4B5563}
+
+\titleformat{\section}
+  {\large\bfseries\color{accent}}
+  {}
+  {0em}
+  {\MakeUppercase}
+  [\vspace{1pt}\titlerule\vspace{4pt}]
+
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+
+\setlist[itemize]{
+  leftmargin=1.2em,
+  itemsep=2pt,
+  topsep=2pt,
+  parsep=0pt,
+  partopsep=0pt
+}
+
+\begin{document}
+
+% --- HEADER ---
+\begin{center}
+  {\LARGE\bfseries\color{accent} Nguyen Lam Minh Huy} \\[3pt]
+  {\small\color{muted}
+    Ho Chi Minh City, Vietnam \;\textbar{}\;
+    \href{https://github.com/Wonderboi693}{github.com/Wonderboi693}
+  }
+\end{center}
+
+\vspace{2pt}
+
+% --- EDUCATION ---
+\section{Education}
+\begin{tabularx}{\textwidth}{@{}X r@{}}
+  \textbf{Swinburne University of Technology} & \textbf{Expected Graduation: August 2027} \\
+  Bachelor of Computer Science (Major in Artificial Intelligence) & Ho Chi Minh City, Vietnam
+\end{tabularx}
+
+% --- TECHNICAL SKILLS ---
+\section{Technical Skills}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+  \textbf{Languages \& Core:} & Python, TypeScript, SQL, Bash \\
+  \textbf{AI / ML \& Vision:} & PyTorch, TensorFlow/Keras, Scikit-learn, XGBoost, LightGBM, CatBoost, OpenCV, YOLOv8, RT-DETR, Google OR-Tools \\
+  \textbf{Agents, RAG \& Backend:} & FastAPI, PostgreSQL (pgvector), NetworkX, Ollama, Docker Compose, Git, Linux
+\end{tabularx}
+
+% --- PROJECTS ---
+\section{Selected AI \& Engineering Projects}
+
+\begin{tabularx}{\textwidth}{@{}X r@{}}
+  \textbf{SwinPath --- Citation-Grounded Syllabus QA \& Prerequisite-Aware Course Advising System} & \textit{RAG, Graph ML, FastAPI}
+\end{tabularx}
+\begin{itemize}
+  \item Built a full-stack academic advising platform combining PostgreSQL (\texttt{pgvector}) hybrid retrieval over \texttt{all-MiniLM-L6-v2} syllabus embeddings with a local Ollama (\texttt{qwen2.5:3b}) verifier for citation-grounded question answering (95.65\% Hit Rate@1, 100\% Citation Validity Rate, and 100\% Abstention F1).
+  \item Engineered a NetworkX prerequisite Directed Acyclic Graph (DAG) enforcing \texttt{AND}, \texttt{OR}, and \texttt{ASSUMED} course rules alongside a 200-tree Random Forest ranker with TF-IDF features, achieving 89.0\% cold-start NDCG@3 and 0.0\% prerequisite violations.
+  \item Containerized the FastAPI backend, React/Vite frontend, and PostgreSQL database with Docker Compose for reproducible local deployment.
+\end{itemize}
+
+\vspace{5pt}
+
+\begin{tabularx}{\textwidth}{@{}X r@{}}
+  \textbf{Metallic Surface Defect Detection System} & \textit{Computer Vision, ONNX, Streamlit}
+\end{tabularx}
+\begin{itemize}
+  \item Benchmarked YOLOv8s and RT-DETR-L object detectors on the GC10-DET dataset across 10 industrial metallic surface defect classes.
+  \item Applied CLAHE contrast enhancement and geometric data augmentations paired with custom small-box loss tuning to improve localization on fine-grained surface defects.
+  \item Exported optimized models to ONNX and built an interactive Streamlit triage dashboard for real-time defect inspection and review.
+\end{itemize}
+
+\vspace{5pt}
+
+\begin{tabularx}{\textwidth}{@{}X r@{}}
+  \textbf{Biometric Face Recognition \& Anti-Spoofing Attendance System} & \textit{Biometrics, Deep Learning, OpenCV}
+\end{tabularx}
+\begin{itemize}
+  \item Developed an end-to-end attendance pipeline supporting user enrollment and live webcam inference with real-time face detection and alignment.
+  \item Integrated an OpenCV, Softmax, and ArcFace identity verification engine with MSU-MFSD presentation-attack anti-spoofing detection.
+  \item Designed an adaptive security fusion mechanism combining identity confidence and liveness scores to reject replay and print spoofing attempts.
+\end{itemize}
+
+\vspace{5pt}
+
+\begin{tabularx}{\textwidth}{@{}X r@{}}
+  \textbf{Multi-Agent Vehicle Routing System (SmartFM \& TBRGS)} & \textit{Operations Research, Time-Series ML}
+\end{tabularx}
+\begin{itemize}
+  \item Implemented a Capacitated Vehicle Routing Problem (CVRP) baseline solver using Google OR-Tools and extended it with a multi-agent routing architecture for dynamic fleet coordination.
+  \item Built and compared LSTM, GRU, and LightGBM traffic flow prediction models to supply travel-time estimates to the routing engine.
+\end{itemize}
+
+\end{document}

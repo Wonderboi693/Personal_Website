@@ -1,8 +1,9 @@
 import { Fragment, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { X, ShieldCheck } from 'lucide-react';
-import type { EngineeringReport } from '../types/portfolio';
+import { X, ShieldCheck, Play, Sparkles } from 'lucide-react';
+import { postTechnicalReport, postWeeklyReport } from '../lib/api';
+import type { EngineeringReport, WorkflowReportResponse } from '../types/portfolio';
 import { MermaidDiagram } from './MermaidDiagram';
 import { ReviewerBadge } from './ReviewerBadge';
 
@@ -10,24 +11,198 @@ interface EngineeringReportsHubProps {
   reports: EngineeringReport[];
 }
 
+const REPORT_PROJECTS = [
+  { label: 'SwinPath', slug: 'swinpath' },
+  { label: 'Metallic Defect Detection', slug: 'metallic-surface-defect' },
+  { label: 'Biometric Verification', slug: 'biometric-attendance' },
+  { label: 'SmartFM & TBRGS', slug: 'smartfm-tbrgs' },
+];
+
 export function EngineeringReportsHub({ reports }: EngineeringReportsHubProps) {
   const [activeReport, setActiveReport] = useState<EngineeringReport | null>(null);
+  const [activeTab, setActiveTab] = useState<'notes' | 'studio'>('notes');
+  const [selectedSlug, setSelectedSlug] = useState(REPORT_PROJECTS[0].slug);
+  const [workflowLoading, setWorkflowLoading] = useState(false);
+  const [workflowError, setWorkflowError] = useState<string | null>(null);
+  const [workflowOutput, setWorkflowOutput] = useState<WorkflowReportResponse | null>(null);
+
+  const runWeekly = async () => {
+    setWorkflowLoading(true);
+    setWorkflowError(null);
+    try {
+      const res = await postWeeklyReport();
+      setWorkflowOutput(res);
+    } catch (err) {
+      setWorkflowError(err instanceof Error ? err.message : 'Failed to generate weekly report');
+    } finally {
+      setWorkflowLoading(false);
+    }
+  };
+
+  const runTechnical = async () => {
+    setWorkflowLoading(true);
+    setWorkflowError(null);
+    try {
+      const res = await postTechnicalReport(selectedSlug);
+      setWorkflowOutput(res);
+    } catch (err) {
+      setWorkflowError(err instanceof Error ? err.message : 'Failed to generate technical report');
+    } finally {
+      setWorkflowLoading(false);
+    }
+  };
 
   return (
     <section id="writing" className="mx-auto max-w-[1280px] px-6 md:px-20 pt-[57px] pb-[60px] flex flex-col gap-[25px]">
-      <div className="flex flex-col gap-2">
-        <span className="font-mono text-[12px] leading-[16px] text-[#D3FA83]">
-          05 / WRITING
-        </span>
-        <h2 className="text-[34px] md:text-[41px] font-semibold leading-[1.17] tracking-[-0.0439em] text-[#F0F3EF]">
-          Engineering notes
-        </h2>
-        <p className="text-[15px] font-normal leading-[24px] text-[#ADB8C0]">
-          The decisions, configurations, and progress behind the projects — audited by the Independent Reviewer.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <span className="font-mono text-[12px] leading-[16px] text-[#D3FA83]">
+            05 / WRITING
+          </span>
+          <h2 className="text-[34px] md:text-[41px] font-semibold leading-[1.17] tracking-[-0.0439em] text-[#F0F3EF]">
+            Engineering notes
+          </h2>
+          <p className="text-[15px] font-normal leading-[24px] text-[#ADB8C0]">
+            The decisions, configurations, and progress behind the projects — audited by the Independent Reviewer.
+          </p>
+        </div>
+
+        <div className="inline-flex rounded-[6px] border border-[#303945] bg-[#151B23] p-1 self-start">
+          <button
+            type="button"
+            onClick={() => setActiveTab('notes')}
+            className={`rounded-[4px] px-3 py-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
+              activeTab === 'notes'
+                ? 'bg-[#D3FA83] text-[#10151C] font-semibold'
+                : 'text-[#ADB8C0] hover:text-[#F0F3EF]'
+            }`}
+          >
+            Published Notes
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('studio')}
+            className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
+              activeTab === 'studio'
+                ? 'bg-[#D3FA83] text-[#10151C] font-semibold'
+                : 'text-[#ADB8C0] hover:text-[#F0F3EF]'
+            }`}
+          >
+            <Sparkles className="h-3 w-3" />
+            Workflows Studio
+          </button>
+        </div>
       </div>
 
-      <div className="rounded-[10px] border border-[#303945] bg-[#151B23] overflow-hidden">
+      {activeTab === 'studio' ? (
+        <div className="rounded-[10px] border border-[#303945] bg-[#151B23] p-6 flex flex-col gap-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={workflowLoading}
+                onClick={runWeekly}
+                className="inline-flex items-center gap-2 rounded-[6px] bg-[#D3FA83] px-4 py-2 font-mono text-[12px] font-semibold text-[#10151C] hover:brightness-95 disabled:opacity-40 cursor-pointer"
+              >
+                <Play className="h-3.5 w-3.5" />
+                Weekly Engineering Report
+              </button>
+
+              <div className="flex items-center gap-2">
+                <select
+                  value={selectedSlug}
+                  onChange={(e) => setSelectedSlug(e.target.value)}
+                  className="rounded-[6px] border border-[#303945] bg-[#0E1115] px-3 py-2 font-mono text-[12px] text-[#F0F3EF] focus:border-[#D3FA83] focus:outline-none"
+                >
+                  {REPORT_PROJECTS.map((p) => (
+                    <option key={p.slug} value={p.slug}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={workflowLoading}
+                  onClick={runTechnical}
+                  className="inline-flex items-center gap-2 rounded-[6px] border border-[#303945] bg-[#202934] px-4 py-2 font-mono text-[12px] text-[#F0F3EF] hover:border-[#D3FA83] hover:text-[#D3FA83] disabled:opacity-40 cursor-pointer"
+                >
+                  <Play className="h-3.5 w-3.5" />
+                  Technical Architecture Report
+                </button>
+              </div>
+            </div>
+
+            {workflowLoading && (
+              <span className="font-mono text-[12px] text-[#D3FA83] animate-pulse">
+                Running synthesis + Independent Reviewer gate...
+              </span>
+            )}
+          </div>
+
+          {workflowError && (
+            <div className="rounded-[8px] border border-red-400/40 bg-red-400/10 px-4 py-3 font-mono text-[12px] text-red-200">
+              {workflowError}
+            </div>
+          )}
+
+          {workflowOutput && (
+            <div className="rounded-[8px] border border-[#303945] bg-[#0E1115] p-5 flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#303945] pb-3">
+                <div className="flex items-center gap-2 font-mono text-[12px] text-[#F0F3EF]">
+                  <span className="text-[#D3FA83]">{workflowOutput.filename}</span>
+                  <span className="text-[#ADB8C0]">·</span>
+                  <span className="text-[#ADB8C0]">
+                    {workflowOutput.saved ? 'SAVED TO REPORTS' : 'NOT SAVED'}
+                  </span>
+                </div>
+                <ReviewerBadge
+                  reviewer={{
+                    verdict: workflowOutput.verdict,
+                    score: workflowOutput.score,
+                    trace_id: workflowOutput.trace_id,
+                    blocking_issues: workflowOutput.blocking_issues,
+                    non_blocking_issues: [],
+                    evidence_checked: [],
+                    recommended_next_step:
+                      workflowOutput.verdict === 'pass' ? 'accept' : 'revise',
+                  }}
+                />
+              </div>
+
+              {workflowOutput.blocking_issues.length > 0 && (
+                <ul className="list-disc pl-5 font-mono text-[12px] text-red-300 space-y-1">
+                  {workflowOutput.blocking_issues.map((issue) => (
+                    <li key={issue}>{issue}</li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="report-prose">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    code({ className, children, ...props }) {
+                      const match = /language-(\w+)/.exec(className || '');
+                      const codeText = String(children).replace(/\n$/, '');
+                      if (match?.[1] === 'mermaid') {
+                        return <MermaidDiagram chart={codeText} />;
+                      }
+                      return (
+                        <code className={className} {...props}>
+                          {children}
+                        </code>
+                      );
+                    },
+                  }}
+                >
+                  {workflowOutput.markdown.replace(/^---[\s\S]*?---\s*/, '')}
+                </ReactMarkdown>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-[10px] border border-[#303945] bg-[#151B23] overflow-hidden">
         {reports.map((report, idx) => (
           <Fragment key={report.id}>
             {idx > 0 && <div className="h-px w-full bg-[#303945]" />}
@@ -63,7 +238,8 @@ export function EngineeringReportsHub({ reports }: EngineeringReportsHubProps) {
             </button>
           </Fragment>
         ))}
-      </div>
+        </div>
+      )}
 
       {/* Report Reader Modal */}
       {activeReport && (

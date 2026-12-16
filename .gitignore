@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Secrets & local env files
+.env.*
+!.env.example
+
+# Node / Frontend build outputs
+web/node_modules/
+web/dist/
+web/.vite/
+
+# Runtime data, Docker volumes & traces
+pgdata/
+logs/*.jsonl
+!logs/.gitkeep
+
+# OS & editor artifacts
+.DS_Store
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json

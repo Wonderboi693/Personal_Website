@@ -6,8 +6,9 @@ import { TechnicalSkills } from './components/TechnicalSkills';
 import { EngineeringReportsHub } from './components/EngineeringReportsHub';
 import { ContactFooter } from './components/ContactFooter';
 import { RagAssistantDrawer } from './components/RagAssistantDrawer';
-import { mockReports, mockSiteConfig } from './data/mockData';
-import { fetchReports, fetchSiteConfig, sendChatQuery } from './services/api';
+import { buildFallbackTrace, mockReports, mockSiteConfig } from './data/mockData';
+import { getHealth, postChat } from './lib/api';
+import { fetchReports, fetchSiteConfig } from './services/api';
 import type { ChatMessage, EngineeringReport, SiteConfig } from './types/portfolio';
 
 export default function App() {
@@ -15,23 +16,31 @@ export default function App() {
   const [reports, setReports] = useState<EngineeringReport[]>(mockReports);
   const [backendSource, setBackendSource] = useState<'live' | 'fallback'>('fallback');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [projectFilter, setProjectFilter] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isChatLoading, setIsChatLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchSiteConfig(), fetchReports()]).then(([siteRes, repRes]) => {
+    Promise.all([
+      fetchSiteConfig(),
+      fetchReports(),
+      getHealth().then(() => true).catch(() => false),
+    ]).then(([siteRes, repRes, healthy]) => {
       if (!active) return;
       setSiteConfig(siteRes.data);
       setReports(repRes.data);
-      setBackendSource(siteRes.source === 'live' || repRes.source === 'live' ? 'live' : 'fallback');
+      setBackendSource(
+        healthy || siteRes.source === 'live' || repRes.source === 'live' ? 'live' : 'fallback',
+      );
     });
     return () => {
       active = false;
     };
   }, []);
 
-  const handleSendMessage = async (query: string) => {
+  const handleSendMessage = async (query: string, overrideFilter?: string | null) => {
+    const activeFilter = overrideFilter !== undefined ? overrideFilter : projectFilter;
     const userMsg: ChatMessage = {
       id: `u_${Date.now()}`,
       role: 'user',
@@ -41,19 +50,34 @@ export default function App() {
     setMessages((prev) => [...prev, userMsg]);
     setIsChatLoading(true);
 
-    const history = messages.map((m) => ({ role: m.role, content: m.content }));
-    const res = await sendChatQuery(query, history);
-
-    setBackendSource(res.source);
-    const assistantMsg: ChatMessage = {
-      id: `a_${Date.now()}`,
-      role: 'assistant',
-      content: res.data.answer,
-      timestamp: new Date().toISOString(),
-      trace: res.data.trace,
-    };
-    setMessages((prev) => [...prev, assistantMsg]);
-    setIsChatLoading(false);
+    try {
+      const res = await postChat(query, activeFilter);
+      setBackendSource('live');
+      const assistantMsg: ChatMessage = {
+        id: `a_${Date.now()}`,
+        role: 'assistant',
+        content: res.answer,
+        timestamp: new Date().toISOString(),
+        citations: res.citations,
+        traceEvents: res.trace,
+        status: res.status,
+        traceId: res.trace_id,
+      };
+      setMessages((prev) => [...prev, assistantMsg]);
+    } catch {
+      const fallback = buildFallbackTrace(query);
+      setBackendSource('fallback');
+      const assistantMsg: ChatMessage = {
+        id: `a_${Date.now()}`,
+        role: 'assistant',
+        content: fallback.answer,
+        timestamp: new Date().toISOString(),
+        trace: fallback.trace,
+      };
+      setMessages((prev) => [...prev, assistantMsg]);
+    } finally {
+      setIsChatLoading(false);
+    }
   };
 
   const handleAskAboutProject = (projectTitle: string) => {
@@ -91,6 +115,8 @@ export default function App() {
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         backendSource={backendSource}
+        projectFilter={projectFilter}
+        onProjectFilterChange={setProjectFilter}
         messages={messages}
         isLoading={isChatLoading}
         onSendMessage={handleSendMessage}

@@ -1,74 +1,123 @@
-import type { EducationConfig, ProfileConfig } from '../types/portfolio';
+import { Terminal } from 'lucide-react';
+import type { ContactLink, EducationConfig, ProfileConfig } from '../types/portfolio';
 
 interface HeroEducationProps {
   profile: ProfileConfig;
   education: EducationConfig;
+  contactLinks: ContactLink[];
+  projectCount: number;
+  onOpenAssistant: () => void;
 }
 
-export function HeroEducation({ profile, education }: HeroEducationProps) {
+export function HeroEducation({
+  profile,
+  education,
+  contactLinks,
+  projectCount,
+  onOpenAssistant,
+}: HeroEducationProps) {
+  const githubLink = contactLinks.find((link) => link.href.includes('github.com'));
+
   return (
-    <section id="overview" className="mx-auto max-w-[1280px] px-6 md:px-20 pt-[63px] pb-[58px]">
-      <div className="flex flex-col lg:flex-row lg:items-center gap-10 lg:gap-[58px]">
-        {/* Left: Personal summary */}
-        <div className="flex-1 flex flex-col gap-[17px]">
-          <span className="font-mono text-[13px] leading-[17px] text-[#D3FA83] tracking-wide">
-            {profile.eyebrow}
-          </span>
-          <h1 className="text-[48px] sm:text-[60px] lg:text-[70px] font-semibold leading-[1.03] tracking-[-0.0571em] text-[#F0F3EF]">
+    <section
+      id="overview"
+      className="mx-auto max-w-[1140px] px-5 pt-12 pb-12 md:px-10 md:pt-20 md:pb-16"
+    >
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
+        {/* Left: Editorial Masthead */}
+        <div className="flex flex-col gap-4 lg:col-span-7 xl:col-span-8">
+          <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.06em] text-slate-blue">
+            <span>{profile.eyebrow}</span>
+            <span className="h-px w-8 bg-pastel" aria-hidden="true" />
+            <span className="text-sage-ink font-medium">{projectCount} VERIFIED SYSTEMS</span>
+          </div>
+
+          <h1 className="font-display text-[42px] sm:text-[56px] lg:text-[66px] font-medium leading-[1.02] tracking-[-0.03em] text-ink">
             {profile.name}
           </h1>
-          <p className="text-[21px] sm:text-[23px] font-semibold leading-[30px] text-[#F0F3EF]">
+
+          <p className="font-display italic text-[20px] sm:text-[24px] font-normal leading-[1.35] text-slate-blue">
             {profile.role}
           </p>
-          <p className="text-[17px] font-normal leading-[27px] text-[#ADB8C0] max-w-[650px]">
+
+          <p className="max-w-[58ch] text-[16.5px] sm:text-[17px] leading-[1.7] text-ink-body">
             {profile.summary}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-5 pt-3">
+            <button
+              type="button"
+              onClick={onOpenAssistant}
+              className="inline-flex items-center gap-2 rounded-[4px] border border-slate-blue/40 bg-pastel px-4 py-2.5 font-mono text-[12px] font-medium text-ink hover:border-slate-blue hover:bg-slate-blue hover:text-white transition-colors cursor-pointer"
+            >
+              <Terminal className="h-3.5 w-3.5" />
+              <span>Ask</span>
+            </button>
+
             <a
               href="#projects"
-              className="inline-flex items-center gap-2 rounded-[6px] bg-[#D3FA83] px-[15px] py-[12px] text-[13px] font-semibold leading-[17px] text-[#10151C] hover:brightness-95 transition"
+              className="font-mono text-[12px] font-medium text-slate-blue underline decoration-pastel underline-offset-4 hover:decoration-slate-blue transition-colors"
             >
-              <span>{profile.primary_cta}</span>
-              <span>↓</span>
+              {profile.primary_cta} ({projectCount}) ↓
             </a>
+
             <a
               href="#skills"
-              className="inline-flex items-center gap-2 rounded-[6px] border border-[#303945] px-[15px] py-[12px] text-[13px] font-normal leading-[17px] text-[#F0F3EF] hover:border-[#ADB8C0] transition"
+              className="font-mono text-[12px] text-ink-muted hover:text-slate-blue transition-colors"
             >
-              <span>{profile.secondary_cta}</span>
-              <span>↓</span>
+              {profile.secondary_cta}
             </a>
           </div>
         </div>
 
-        {/* Right: Education card */}
+        {/* Right: Structured Resume Vitals Card */}
         <aside
           id="education"
-          className="w-full lg:w-[366px] shrink-0 rounded-[10px] border border-[#303945] bg-[#151B23] p-6 flex flex-col gap-4"
+          className="paper-surface rounded-[6px] border-t-2 border-t-pastel p-6 lg:col-span-5 xl:col-span-4"
         >
-          <div className="flex flex-col gap-1.5">
-            <span className="font-mono text-[12px] leading-[16px] text-[#D3FA83]">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
+            <span className="font-mono text-[11px] tracking-[0.05em] text-slate-blue font-medium">
               {education.eyebrow}
             </span>
-            <h2 className="text-[29px] font-semibold leading-[37px] text-[#F0F3EF]">
-              {education.title}
-            </h2>
+            <span className="rounded-[3px] border border-sage bg-sage/35 px-1.5 py-0.5 font-mono text-[10px] font-medium text-sage-ink">
+              CV INDEXED
+            </span>
           </div>
 
-          <div className="h-px w-full bg-[#303945]" />
-
-          <div className="flex flex-col gap-[5px]">
-            <h3 className="text-[17px] font-semibold leading-[23px] text-[#F0F3EF]">
+          <div className="mt-4 flex flex-col gap-1.5">
+            <h2 className="font-display text-[20px] font-medium leading-[1.3] text-ink">
               {education.degree}
-            </h3>
-            <p className="text-[15px] font-normal leading-[22px] text-[#ADB8C0]">
+            </h2>
+            <p className="text-[15px] leading-[1.55] text-ink-body">
               {education.institution}
             </p>
-            <p className="font-mono text-[12px] leading-[18px] text-[#ADB8C0]">
-              {education.period}
-            </p>
           </div>
+
+          <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-hairline pt-4 font-mono text-[12px]">
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-[11px] text-lavender-ink">TIMELINE</dt>
+              <dd className="text-right text-ink">{education.period.replace('Expected Graduation: ', 'Grad. ')}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-[11px] text-peach-ink">RETRIEVAL</dt>
+              <dd className="text-right text-ink">pgvector · FastAPI</dd>
+            </div>
+            {githubLink && (
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-[11px] text-slate-blue">CODE</dt>
+                <dd className="text-right">
+                  <a
+                    href={githubLink.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-slate-blue underline decoration-pastel underline-offset-4 hover:decoration-slate-blue transition-colors"
+                  >
+                    {githubLink.label} ↗
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
         </aside>
       </div>
     </section>

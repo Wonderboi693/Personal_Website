@@ -3,8 +3,11 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 import tempfile
+import time
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -24,6 +27,7 @@ from app.mcp_client.manager import MCPManager  # noqa: E402
 from app.observability.tracer import RunTracer  # noqa: E402
 
 SUITE_PATH = ROOT_DIR / "evals" / "cases" / "suite_25.json"
+DEFAULT_SUMMARY_PATH = ROOT_DIR / "logs" / "eval_summary.json"
 
 
 class _MockMCP:
@@ -193,6 +197,12 @@ async def main() -> int:
         default=[],
         help="Optional case id(s) to run (e.g. --case rag-01).",
     )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_SUMMARY_PATH,
+        help="Path to write machine-readable eval summary JSON.",
+    )
     args = parser.parse_args()
     live = bool(args.live)
 
@@ -203,11 +213,26 @@ async def main() -> int:
     passed = 0
     critical_total = 0
     critical_passed = 0
+    category_stats: dict[str, dict[str, Any]] = {}
+    latencies_ms: list[float] = []
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         for idx, case in enumerate(cases):
+            t0 = time.perf_counter()
             ok, detail = await _run_case(case, live=live, tmp_dir=tmp_dir)
+            case_latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            latencies_ms.append(case_latency_ms)
+
+            cat = str(case["category"])
+            cat_bucket = category_stats.setdefault(
+                cat,
+                {"passed": 0, "total": 0, "latencies_ms": []},
+            )
+            cat_bucket["total"] += 1
+            cat_bucket["passed"] += int(ok)
+            cat_bucket["latencies_ms"].append(case_latency_ms)
+
             if live and idx < len(cases) - 1 and args.delay > 0:
                 await asyncio.sleep(args.delay)
             passed += int(ok)
@@ -217,12 +242,60 @@ async def main() -> int:
             mark = "PASS" if ok else "FAIL"
             print(f"[{mark}] {case['id']} ({case['category']}): {detail}")
 
-    overall_rate = passed / len(cases)
+    overall_rate = passed / len(cases) if cases else 0.0
     critical_rate = critical_passed / critical_total if critical_total else 1.0
+    avg_latency_ms = round(sum(latencies_ms) / len(latencies_ms), 2) if latencies_ms else 0.0
+
+    if live:
+        provider = (os.getenv("LLM_PROVIDER") or "ollama").strip().lower()
+        model = (
+            os.getenv("GEMINI_REASONING_MODEL", "gemini-4-neon")
+            if provider == "gemini"
+            else os.getenv("OLLAMA_REASONING_MODEL", "qwen3:8b")
+        )
+    else:
+        provider = "offline-mock"
+        model = "offline-mock"
+
+    per_category = {
+        cat: {
+            "passed": stats["passed"],
+            "total": stats["total"],
+            "pass_rate": round(stats["passed"] / stats["total"], 4) if stats["total"] else 0.0,
+            "avg_latency_ms": round(
+                sum(stats["latencies_ms"]) / len(stats["latencies_ms"]),
+                2,
+            )
+            if stats["latencies_ms"]
+            else 0.0,
+        }
+        for cat, stats in category_stats.items()
+    }
+
+    summary_payload: dict[str, Any] = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        "mode": "live" if live else "offline",
+        "provider": provider,
+        "model": model,
+        "total_cases": len(cases),
+        "passed_cases": passed,
+        "overall_pass_rate": round(overall_rate, 4),
+        "critical_total": critical_total,
+        "critical_passed": critical_passed,
+        "critical_pass_rate": round(critical_rate, 4),
+        "avg_latency_ms": avg_latency_ms,
+        "categories": per_category,
+    }
+    output_path: Path = args.output
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(summary_payload, indent=2) + "\n", encoding="utf-8")
+
     print(
         f"\nOverall: {passed}/{len(cases)} ({overall_rate:.1%}) | "
-        f"Critical: {critical_passed}/{critical_total} ({critical_rate:.1%})"
+        f"Critical: {critical_passed}/{critical_total} ({critical_rate:.1%}) | "
+        f"Avg latency: {avg_latency_ms:.2f} ms"
     )
+    print(f"Eval summary written to {output_path}")
     if overall_rate < 0.95 or critical_rate < 1.0:
         return 1
     return 0

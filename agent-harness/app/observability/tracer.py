@@ -13,6 +13,9 @@ DEFAULT_TRACE_PATH = ROOT_DIR / "logs" / "traces.jsonl"
 
 EventName = Literal[
     "run_started",
+    "route_selected",
+    "cache_hit",
+    "cache_miss",
     "context_loaded",
     "model_called",
     "provider_fallback",
@@ -24,14 +27,15 @@ EventName = Literal[
 _SECRET_PATTERNS = (
     re.compile(r"AIza[0-9A-Za-z_-]{20,}"),
     re.compile(r"postgres(?:ql)?://[^\s\"'<>]+"),
+    re.compile(r"Bearer\s+[A-Za-z0-9._-]{16,}"),
 )
 
 
 def redact_secrets(value: Any) -> Any:
-    """Recursively redact GEMINI_API_KEY, DATABASE_URL, and credential patterns."""
+    """Recursively redact GEMINI_API_KEY, DATABASE_URL, POSTGRES_PASSWORD, and secret patterns."""
     if isinstance(value, str):
         redacted = value
-        for env_name in ("GEMINI_API_KEY", "DATABASE_URL"):
+        for env_name in ("GEMINI_API_KEY", "DATABASE_URL", "POSTGRES_PASSWORD"):
             secret = os.getenv(env_name, "")
             if secret and len(secret) >= 4:
                 redacted = redacted.replace(secret, f"[REDACTED:{env_name}]")

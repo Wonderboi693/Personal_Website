@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { X, MessageSquare } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, Terminal } from 'lucide-react';
 import type { ProjectItem } from '../types/portfolio';
 
 interface PortfolioShowcaseProps {
@@ -7,146 +7,205 @@ interface PortfolioShowcaseProps {
   onAskAboutProject: (projectTitle: string) => void;
 }
 
+const CATEGORY_ACCENTS = [
+  'border-lavender bg-lavender/35 text-lavender-ink',
+  'border-pastel bg-ice/75 text-slate-blue',
+  'border-peach bg-peach/35 text-peach-ink',
+  'border-sand bg-sand/50 text-sand-ink',
+] as const;
+
 export function PortfolioShowcase({
   projects,
   onAskAboutProject,
 }: PortfolioShowcaseProps) {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
+  useEffect(() => {
+    if (!selectedProject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedProject]);
+
+  const selectedIndex = selectedProject
+    ? Math.max(0, projects.findIndex((p) => p.id === selectedProject.id))
+    : 0;
+
   return (
-    <section id="projects" className="bg-[#10151C] w-full">
-      <div className="mx-auto max-w-[1280px] px-6 md:px-20 pt-[46px] pb-[64px] flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <span className="font-mono text-[12px] leading-[16px] text-[#D3FA83]">
-            03 / SELECTED WORK
-          </span>
-          <h2 className="text-[34px] md:text-[41px] font-semibold leading-[1.17] tracking-[-0.0439em] text-[#F0F3EF]">
-            Projects
+    <section id="projects" className="w-full">
+      <div className="mx-auto max-w-[1140px] px-5 py-12 md:px-10 md:py-16">
+        <div className="mb-8 flex flex-col gap-2">
+          <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.06em] text-slate-blue">
+            <span>03 / PROJECTS</span>
+            <span className="h-px w-8 bg-pastel" aria-hidden="true" />
+          </div>
+          <h2 className="font-display text-[34px] md:text-[42px] font-medium leading-[1.1] tracking-[-0.025em] text-ink">
+            Selected work
           </h2>
-          <p className="text-[15px] font-normal leading-[24px] text-[#ADB8C0]">
-            Four applied AI systems spanning digital pathology, industrial vision, biometric verification, and tabular anomaly detection.
+          <p className="max-w-[60ch] text-[16px] leading-[1.65] text-ink-body">
+            Four applied AI systems covering citation-grounded RAG, industrial vision, biometric anti-spoofing, and multi-agent vehicle routing.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {projects.map((project) => (
-            <article
-              key={project.id}
-              className="rounded-[10px] border border-[#303945] bg-[#151B23] px-6 py-[23px] flex flex-col gap-4 hover:border-[#465364] transition-colors"
-            >
-              <div className="flex items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5 font-mono text-[12px] leading-[16px]">
-                  <span className="text-[#D3FA83]">{project.index}</span>
-                  <span className="text-[#ADB8C0]">/ {project.category}</span>
+        {/* Structured Editorial Project Ledger */}
+        <div className="paper-surface divide-y divide-hairline rounded-[6px] overflow-hidden">
+          {projects.map((project, idx) => {
+            const categoryTone = CATEGORY_ACCENTS[idx % CATEGORY_ACCENTS.length];
+            return (
+              <article
+                key={project.id}
+                className="group grid grid-cols-1 gap-6 px-5 py-8 md:px-8 md:py-9 lg:grid-cols-12 lg:gap-10 hover:bg-white/60 transition-colors"
+              >
+                {/* Left metadata & title */}
+                <div className="flex flex-col gap-3 lg:col-span-5">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.03em]">
+                    <span className="text-slate-blue">{project.index}</span>
+                    <span
+                      className={`rounded-[3px] border px-2 py-0.5 font-medium ${categoryTone}`}
+                    >
+                      {project.category}
+                    </span>
+                  </div>
+
+                  <h3 className="font-display text-[26px] md:text-[28px] font-medium leading-[1.2] tracking-[-0.02em] text-ink">
+                    {project.title}
+                  </h3>
+
+                  <p className="font-mono text-[11px] leading-[1.65] text-ink-muted">
+                    {project.topics.join(' · ')}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-5 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(project)}
+                      className="font-mono text-[12px] font-medium text-slate-blue underline decoration-pastel underline-offset-4 hover:decoration-slate-blue cursor-pointer"
+                    >
+                      Case study →
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onAskAboutProject(project.title)}
+                      className="inline-flex items-center gap-1.5 font-mono text-[12px] text-ink-muted hover:text-slate-blue transition-colors cursor-pointer"
+                    >
+                      <Terminal className="h-3 w-3 text-slate-blue" />
+                      <span>Ask</span>
+                    </button>
+                  </div>
                 </div>
-                {project.metrics[0] && (
-                  <span className="font-mono text-[11px] leading-[14px] text-[#D3FA83] bg-[#202934] px-2 py-1 rounded-[4px]">
-                    {project.metrics[0].label}: {project.metrics[0].value}
-                  </span>
-                )}
-              </div>
 
-              <div className="flex flex-col gap-1.5 flex-1">
-                <h3 className="text-[24px] font-semibold leading-[30px] text-[#F0F3EF]">
-                  {project.title}
-                </h3>
-                <p className="text-[14px] font-normal leading-[22px] text-[#ADB8C0]">
-                  {project.summary}
-                </p>
-              </div>
+                {/* Right summary & metric callouts */}
+                <div className="flex flex-col justify-between gap-5 lg:col-span-7">
+                  <p className="text-[16px] leading-[1.7] text-ink-body">
+                    {project.summary}
+                  </p>
 
-              <div className="flex flex-wrap gap-[7px]">
-                {project.topics.map((topic) => (
-                  <span
-                    key={topic}
-                    className="rounded-[4px] bg-[#202934] px-2 py-[5px] font-mono text-[11px] leading-[14px] text-[#ADB8C0]"
-                  >
-                    {topic}
-                  </span>
-                ))}
-              </div>
-
-              <div className="h-px w-full bg-[#303945]" />
-
-              <div className="flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(project)}
-                  className="text-[13px] font-semibold leading-[17px] text-[#D3FA83] hover:underline cursor-pointer"
-                >
-                  Explore case study →
-                </button>
-              </div>
-            </article>
-          ))}
+                  {project.metrics.length > 0 && (
+                    <dl className="paper-subsurface grid grid-cols-1 gap-4 rounded-[4px] px-4 py-4 sm:grid-cols-3">
+                      {project.metrics.map((m, mIdx) => (
+                        <div
+                          key={m.label}
+                          className={`min-w-0 border-l-2 pl-3 ${
+                            mIdx === 0 ? 'border-peach' : 'border-ice'
+                          }`}
+                        >
+                          <dt
+                            className={`font-mono text-[11px] ${
+                              mIdx === 0 ? 'text-peach-ink font-medium' : 'text-slate-blue'
+                            }`}
+                          >
+                            {m.label}
+                          </dt>
+                          <dd className="mt-1 font-mono text-[13px] font-medium text-ink break-words">
+                            {m.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
 
       {/* Case Study Detail Modal */}
       {selectedProject && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedProject.title}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E293B]/45 p-4"
           onClick={() => setSelectedProject(null)}
         >
           <div
-            className="w-full max-w-2xl rounded-[10px] border border-[#303945] bg-[#151B23] p-6 md:p-8 flex flex-col gap-5 shadow-2xl"
+            className="paper-surface-strong flex max-h-[88vh] w-full max-w-2xl flex-col overflow-y-auto rounded-[6px] p-6 md:p-8 gap-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex flex-col gap-1">
-                <span className="font-mono text-[12px] text-[#D3FA83]">
-                  {selectedProject.index} / {selectedProject.category}
-                </span>
-                <h3 className="text-[24px] font-semibold text-[#F0F3EF]">
+            <div className="flex items-start justify-between gap-4 border-b border-hairline pb-4">
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <span className="text-slate-blue">{selectedProject.index}</span>
+                  <span
+                    className={`rounded-[3px] border px-2 py-0.5 font-medium ${
+                      CATEGORY_ACCENTS[selectedIndex % CATEGORY_ACCENTS.length]
+                    }`}
+                  >
+                    {selectedProject.category}
+                  </span>
+                </div>
+                <h3 className="font-display text-[28px] font-medium leading-[1.2] tracking-[-0.02em] text-ink">
                   {selectedProject.title}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
-                aria-label="Close case study"
-                className="rounded-[6px] border border-[#303945] p-1.5 text-[#ADB8C0] hover:text-[#F0F3EF] cursor-pointer"
+                aria-label="Close"
+                className="rounded-[4px] border border-ice p-1.5 text-slate-blue hover:bg-ice hover:text-ink cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="text-[15px] leading-[24px] text-[#ADB8C0]">
+            <p className="text-[16px] leading-[1.72] text-ink-body">
               {selectedProject.details}
             </p>
 
-            <div className="grid grid-cols-2 gap-3">
-              {selectedProject.metrics.map((m) => (
+            <dl className="paper-subsurface grid grid-cols-1 gap-4 rounded-[4px] p-4 sm:grid-cols-3">
+              {selectedProject.metrics.map((m, mIdx) => (
                 <div
                   key={m.label}
-                  className="rounded-[6px] border border-[#303945] bg-[#0E1115] px-4 py-3"
+                  className={`border-l-2 pl-3 ${
+                    mIdx === 0 ? 'border-peach' : 'border-ice'
+                  }`}
                 >
-                  <div className="font-mono text-[11px] text-[#ADB8C0]">{m.label}</div>
-                  <div className="font-mono text-[18px] font-medium text-[#D3FA83] mt-0.5">
+                  <dt
+                    className={`font-mono text-[11px] ${
+                      mIdx === 0 ? 'text-peach-ink font-medium' : 'text-slate-blue'
+                    }`}
+                  >
+                    {m.label}
+                  </dt>
+                  <dd className="mt-1 font-mono text-[13px] font-medium text-ink">
                     {m.value}
-                  </div>
+                  </dd>
                 </div>
               ))}
-            </div>
+            </dl>
 
-            <div className="flex flex-wrap gap-2">
-              {selectedProject.topics.map((topic) => (
-                <span
-                  key={topic}
-                  className="rounded-[4px] bg-[#202934] px-2.5 py-1 font-mono text-[11px] text-[#ADB8C0]"
-                >
-                  {topic}
-                </span>
-              ))}
-            </div>
+            <p className="font-mono text-[12px] leading-[1.65] text-ink-muted">
+              {selectedProject.topics.join(' · ')}
+            </p>
 
-            <div className="h-px w-full bg-[#303945]" />
-
-            <div className="flex items-center justify-end gap-3">
+            <div className="flex items-center justify-end gap-3 border-t border-ice pt-4">
               <button
                 type="button"
                 onClick={() => setSelectedProject(null)}
-                className="rounded-[6px] border border-[#303945] px-4 py-2 text-[13px] text-[#F0F3EF] hover:border-[#ADB8C0] cursor-pointer"
+                className="rounded-[4px] border border-ice px-3.5 py-2 font-mono text-[12px] text-ink-muted hover:border-slate-blue hover:text-ink cursor-pointer"
               >
                 Close
               </button>
@@ -157,10 +216,10 @@ export function PortfolioShowcase({
                   setSelectedProject(null);
                   onAskAboutProject(title);
                 }}
-                className="inline-flex items-center gap-2 rounded-[6px] bg-[#D3FA83] px-4 py-2 text-[13px] font-semibold text-[#10151C] hover:brightness-95 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-[4px] border border-slate-blue/40 bg-pastel px-4 py-2 font-mono text-[12px] font-medium text-ink hover:bg-slate-blue hover:text-white transition-colors cursor-pointer"
               >
-                <MessageSquare className="h-3.5 w-3.5" />
-                <span>Ask RAG Agent about this</span>
+                <Terminal className="h-3.5 w-3.5" />
+                <span>Ask</span>
               </button>
             </div>
           </div>

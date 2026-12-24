@@ -101,7 +101,7 @@ def hybrid_rag_search(
     lexical_params: list[Any] = [query, query]
     if project_filter:
         lexical_params.append(project_filter)
-    lexical_params.extend([query, candidate_limit])
+    lexical_params.append(candidate_limit)
 
     with psycopg.connect(database_url) as conn:
         register_vector(conn)

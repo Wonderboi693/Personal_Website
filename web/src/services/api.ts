@@ -1,12 +1,7 @@
-import { buildFallbackTrace, mockReports, mockSiteConfig } from '../data/mockData';
-import type {
-  AgentExecutionTrace,
-  ChatMessage,
-  EngineeringReport,
-  SiteConfig,
-} from '../types/portfolio';
+import { mockReports, mockSiteConfig } from '../data/mockData';
+import type { EngineeringReport, SiteConfig } from '../types/portfolio';
 
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 const REQUEST_TIMEOUT_MS = 2500;
 
 export interface ApiResult<T> {
@@ -46,28 +41,5 @@ export async function fetchReports(): Promise<ApiResult<EngineeringReport[]>> {
     return { data, source: 'live' };
   } catch {
     return { data: mockReports, source: 'fallback' };
-  }
-}
-
-export interface ChatResponsePayload {
-  answer: string;
-  trace: AgentExecutionTrace;
-}
-
-export async function sendChatQuery(
-  query: string,
-  history: Pick<ChatMessage, 'role' | 'content'>[],
-): Promise<ApiResult<ChatResponsePayload>> {
-  try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, history }),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = (await res.json()) as ChatResponsePayload;
-    return { data, source: 'live' };
-  } catch {
-    return { data: buildFallbackTrace(query), source: 'fallback' };
   }
 }

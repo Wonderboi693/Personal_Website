@@ -236,6 +236,7 @@ web/.vite/
 # Runtime data, Docker volumes & traces
 pgdata/
 logs/*.jsonl
+logs/*.json
 !logs/.gitkeep
 
 # OS & editor artifacts

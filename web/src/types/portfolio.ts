@@ -142,6 +142,9 @@ export interface ChatApiResponse {
   trace: TraceEvent[];
   status: string;
   trace_id: string;
+  cached?: boolean;
+  route_intent?: string;
+  route_reason?: string;
 }
 
 export interface WorkflowReportResponse {
@@ -170,5 +173,7 @@ export interface ChatMessage {
   traceEvents?: TraceEvent[];
   status?: string;
   traceId?: string;
+  cached?: boolean;
+  routeIntent?: string;
   trace?: AgentExecutionTrace;
 }

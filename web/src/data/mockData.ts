@@ -6,114 +6,146 @@ import type {
 
 export const mockSiteConfig: SiteConfig = {
   profile: {
-    monogram: 'AI',
-    brand: 'Personal CV',
-    eyebrow: '01 / PROFESSIONAL SUMMARY',
+    monogram: 'MH',
+    brand: 'Nguyen Lam Minh Huy',
+    eyebrow: '01 / PROFILE',
     name: 'Nguyen Lam Minh Huy',
-    role: 'Applied AI engineering',
+    role: 'Applied AI Engineer · Ho Chi Minh City, Vietnam',
     summary:
-      'I focus on building AI systems that retrieve useful information and give agents reliable tools. My work spans computer vision pipelines, advanced RAG, agent harnesses, and MCP servers, with Docker Compose for local deployment and clear documentation for handoff.',
-    primary_cta: 'Explore projects',
-    secondary_cta: 'View technical skills',
+      'Computer Science (AI) undergraduate building citation-grounded RAG pipelines, industrial vision and anti-spoofing systems, and multi-agent routing solvers in Python, FastAPI, PyTorch, ONNX Runtime, and PostgreSQL (pgvector).',
+    primary_cta: 'Projects',
+    secondary_cta: 'Skills',
   },
   education: {
-    eyebrow: '02 / BACKGROUND',
+    eyebrow: '02 / EDUCATION',
     title: 'Education',
-    degree: "Bachelor's Degree in Computer Science (Artificial Intelligence)",
-    institution: 'Swinburne University of Technology',
-    period: '2024 – 2027',
+    degree: 'B.Sc. Computer Science (Artificial Intelligence)',
+    institution: 'Swinburne University of Technology · Ho Chi Minh City',
+    period: 'Expected Graduation: August 2027',
   },
   projects: [
     {
       id: 'swinpath',
       index: '01',
-      category: 'DIGITAL PATHOLOGY',
+      category: 'RAG & GRAPH ML',
       title: 'SwinPath',
       summary:
-        'Hierarchical Swin Transformer pipeline for whole-slide histopathology classification with stain normalization and Grad-CAM visual attribution.',
-      topics: ['Swin Transformer', 'WSI Tiling', 'Grad-CAM'],
+        'Syllabus QA and prerequisite-aware course advising backed by PostgreSQL (pgvector), Ollama (qwen2.5:3b), a NetworkX DAG, and a 200-tree Random Forest ranker.',
+      topics: [
+        'PostgreSQL (pgvector)',
+        'all-MiniLM-L6-v2',
+        'Ollama (qwen2.5:3b)',
+        'NetworkX DAG',
+        'Random Forest',
+        'FastAPI',
+        'React / Vite',
+      ],
       metrics: [
-        { label: 'AUC-ROC', value: '0.964' },
-        { label: 'Inference', value: '42ms / tile' },
+        { label: 'RAG Hit@1', value: '95.65% (MRR 0.9710)' },
+        { label: 'Cold-Start NDCG@3', value: '93.14% (0.00% PVR)' },
+        { label: 'Citation / Abstain', value: '100% Validity / F1' },
       ],
       details:
-        'Designed a multi-scale patch extraction and Macenko stain-normalization pipeline for gigapixel whole-slide images. Combined shifted-window self-attention with Grad-CAM saliency overlays to give pathologists verifiable region-level evidence.',
+        'COS40005 academic advising system (Oct–Dec 2026) pairing pgvector retrieval over all-MiniLM-L6-v2 embeddings with local Ollama (qwen2.5:3b) and a closed-world unit-code validator (95.65% Hit Rate@1, 100% Hit Rate@3, 0.9710 MRR, 100% Citation Validity Rate, 100% Abstention F1 across 28 RAG cases). Enforces AND, OR, and ASSUMED rules across 5 CS majors in a NetworkX DAG paired with a 200-tree Random Forest TF-IDF ranker (90.57% overall NDCG@3, 93.14% cold-start NDCG@3, 92.60% unseen-unit NDCG@3, 0.00% prerequisite violations across 25 cases), containerized with FastAPI, React/Vite, and PostgreSQL 16.',
     },
     {
-      id: 'cos40007-defect',
+      id: 'metallic-surface-defect',
       index: '02',
-      category: 'INDUSTRIAL VISION',
-      title: 'COS40007 Metallic Surface Defect Detection',
+      category: 'COMPUTER VISION',
+      title: 'Metallic Surface Defect Detection',
       summary:
-        'Real-time steel surface defect localization and classification combining YOLOv8 detection heads with a calibrated ResNet-50 verifier.',
-      topics: ['YOLOv8', 'NEU-DET', 'Precision-Recall'],
+        'Steel strip defect detector benchmarking YOLOv8s and RT-DETR-l on GC10-DET (10 classes), exported to ONNX Runtime (CUDA) with a Tier 1–3 Streamlit triage UI.',
+      topics: [
+        'RT-DETR-l',
+        'YOLOv8s',
+        'GC10-DET',
+        'ONNX Runtime',
+        'CLAHE / Albumentations',
+        'Streamlit',
+        'DVC',
+      ],
       metrics: [
-        { label: 'mAP@0.5', value: '0.918' },
-        { label: 'Throughput', value: '68 FPS' },
+        { label: 'Test mAP@50', value: '0.6875 (Val 0.6962)' },
+        { label: 'Precision / Recall', value: '0.6866 / 0.7000' },
+        { label: 'CUDA Inference P50', value: '20.71 ms (29.92 ms E2E)' },
       ],
       details:
-        'Built an automated optical inspection pipeline targeting crazing, inclusion, patches, pitted surface, rolled-in scale, and scratches. Enforced deterministic confidence thresholds and false-positive gating before raising assembly-line alerts.',
+        'COS40007 Group 4 optical inspection pipeline (Oct–Dec 2026) trained on 3,570 GC10-DET steel images across 10 defect classes with CLAHE contrast enhancement and geometric Albumentations transforms. Selected NMS-free RT-DETR-l (0.6962 val mAP@50, +2.48% over YOLOv8s at 0.6714) over a SmallBoxLoss ablation (+8.47% inclusion recall, 0.6672 macro mAP@50), reaching 0.6875 mAP@50, 0.3296 mAP@50:95, and 0.6785 mean F1 on 345 frozen test images. Exported FP32 ONNX (2.47e-04 max_abs_diff parity), profiled at 20.71 ms CUDA inference P50 (29.92 ms / 33.4 FPS end-to-end P50), and wired into a deterministic Tier 1–3 Streamlit triage dashboard.',
     },
     {
-      id: 'cos30082-biometric',
+      id: 'biometric-attendance',
       index: '03',
-      category: 'BIOMETRICS',
-      title: 'COS30082 Biometric Verification',
+      category: 'BIOMETRICS & ANTI-SPOOFING',
+      title: 'Biometric Attendance & Anti-Spoofing',
       summary:
-        'Metric-learning identity verification system using ArcFace angular margin embeddings, ROC/EER threshold calibration, and liveness checks.',
-      topics: ['ArcFace', 'EER Calibration', 'Anti-Spoofing'],
+        'Fail-closed webcam attendance and emotion pipeline pairing MSU-MFSD anti-spoofing, Triplet/Softmax/ArcFace verification, distilled ResNet18 emotion recognition, and AdaptiveSecurityFusion.',
+      topics: [
+        'PyTorch',
+        'AntiSpoofNet (MSU-MFSD)',
+        'Triplet / Softmax / ArcFace',
+        'ResNet18 KD (RAF-DB)',
+        'OpenCV HUD',
+        'FastAPI',
+      ],
       metrics: [
-        { label: 'EER', value: '1.42%' },
-        { label: 'TAR @ 1e-3 FAR', value: '97.9%' },
+        { label: 'Verification AUC', value: '96.52% (9.46% EER)' },
+        { label: 'Anti-Spoof AUC', value: '100.0% (MSU-MFSD val)' },
+        { label: 'Emotion Student', value: '69.94% Acc / 1.05 ms' },
       ],
       details:
-        'Trained and evaluated a Siamese verification backbone with additive angular margin loss. Separated embedding extraction from deterministic policy threshold checks so acceptance rates remain auditable across lighting conditions.',
+        'COS30082 real-time attendance and emotion pipeline (Oct–Dec 2026) behind an OpenCV Desktop HUD and 6-tab FastAPI dashboard. Implemented the fail-closed FaceAnalysisPipeline with a 110 px proximity gate, 2.2x context-cropped AntiSpoofNet (100.0% ROC-AUC / 0.00% ACER on MSU-MFSD val; tau=0.25 live calibration), hot-swappable Triplet MetricFaceNet (96.52% ROC-AUC, 9.46% EER on 8,805 CMU 11-785 pairs), Softmax (89.94% AUC), and ArcFace (87.29% AUC), plus a distilled ResNet18 emotion student (69.94% RAF-DB test accuracy at 1.05 ms on RTX 4060). Authored AdaptiveSecurityFusion (5-frame liveness smoothing, EMA emotion, confidence-gated beta=0.05 template updates at 8.78 us/frame CPU overhead).',
     },
     {
-      id: 'credit-fraud',
+      id: 'smartfm-tbrgs',
       index: '04',
-      category: 'ANOMALY DETECTION',
-      title: 'Credit Card Fraud Detection',
+      category: 'MULTI-AGENT SYSTEMS & OR',
+      title: 'COS30018 Multi-Agent Vehicle Routing',
       summary:
-        'High-precision tabular anomaly detection pipeline using cost-sensitive XGBoost, focal loss, and SHAP explanations for analyst review.',
-      topics: ['XGBoost', 'PR-AUC', 'SHAP'],
+        'Multi-agent CVRP platform using SPADE/XMPP auction bidding, real OSM road-distance A* and Dijkstra routing, and a 4-model scikit-learn bid advisor.',
+      topics: [
+        'SPADE / XMPP (Prosody)',
+        'A* + 2-opt (OSM)',
+        'Dijkstra / GA',
+        'Scikit-learn Advisor',
+        'FastAPI / WebSocket',
+        'MapLibre GL',
+        'Redis / Prometheus',
+      ],
       metrics: [
-        { label: 'PR-AUC', value: '0.892' },
-        { label: 'FPR', value: '0.08%' },
+        { label: 'Fleet Agents', value: 'MRA + 20 DAs (XMPP)' },
+        { label: 'Optimizers', value: 'A* / Dijkstra / GA / Greedy' },
+        { label: 'ML Advisor', value: '4 Scikit-learn Models' },
       ],
       details:
-        'Addressed extreme class imbalance (0.17% positive rate) without leaking future transaction aggregates. Integrated deterministic velocity rules with SHAP feature attributions so fraud analysts receive structured evidence per flagged transaction.',
+        'COS30018 Intelligent Systems Group 7 platform (May–Aug 2026) solving the Capacitated Vehicle Routing Problem (CVRP) on Ho Chi Minh City OpenStreetMap road networks. Coordinates an MRA coordinator, DispatcherAgent, MonitorAgent, LoggerAgent, and 20 DeliveryAgents over Prosody XMPP via FIPA ACL auctions. Compares A* + 2-opt (exact bitmask A* for <=10 stops) and Dijkstra on OSM graphs against Greedy and Genetic Algorithm baselines, pairs bidding with a 4-model scikit-learn MLBidPredictor (MiniBatchKMeans, 2x Logistic Regression, tuned RandomForestRegressor trained only on >=50 real auction samples), and streams live routes to a React + MapLibre GL UI with JWT RBAC, Redis, Prometheus, and Docker Compose.',
     },
   ],
   skills: [
     {
       index: '01',
-      discipline: 'Retrieval & evaluation',
-      items: 'Hybrid retrieval · Reranking · Cited answers · Retrieval evaluation',
+      discipline: 'Languages & Core',
+      items: 'Python · TypeScript · SQL · Bash',
     },
     {
       index: '02',
-      discipline: 'Agents & integrations',
-      items: 'Tool calling · Agent harnesses · MCP servers · External data sources',
+      discipline: 'AI / ML & Vision',
+      items:
+        'PyTorch · TensorFlow/Keras · Scikit-learn · XGBoost · LightGBM · CatBoost · OpenCV · YOLOv8 · RT-DETR · ONNX Runtime · Albumentations · Google OR-Tools',
     },
     {
       index: '03',
-      discipline: 'Deployment',
-      items: 'Docker Compose · Service configuration · Health checks',
-    },
-    {
-      index: '04',
-      discipline: 'Technical documentation',
-      items: 'Configuration files · Runbooks · Technical reports · Weekly updates',
+      discipline: 'Agents, RAG & Backend',
+      items:
+        'FastAPI · SPADE / XMPP · PostgreSQL (pgvector) · Redis · SQLAlchemy · NetworkX · Ollama · Streamlit · Prometheus · DVC · Docker Compose · Git · Linux',
     },
   ],
   contact: {
     eyebrow: '06 / CONTACT',
-    heading: 'Let’s talk AI engineering.',
+    heading: 'Ho Chi Minh City, Vietnam',
     links: [
-      { label: 'Email', href: 'mailto:hello@applied-ai.dev' },
-      { label: 'GitHub', href: 'https://github.com' },
-      { label: 'LinkedIn', href: 'https://linkedin.com' },
+      { label: 'minhhuy.nguyenlam@proton.me', href: 'mailto:minhhuy.nguyenlam@proton.me' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/wonderboi693/' },
+      { label: 'GitHub', href: 'https://github.com/Wonderboi693' },
     ],
   },
 };
@@ -123,15 +155,15 @@ export const mockReports: EngineeringReport[] = [
     id: 'cfg-agent-harness',
     index: '01',
     tag: 'CONFIG',
-    title: 'Configurations & runbooks',
-    summary: 'Service definitions, environment settings, and local setup notes.',
+    title: 'Service topology & guardrails',
+    summary: 'Docker Compose services, policy gates, cache, and trace logging.',
     date: '2026-12-09',
     reviewer: {
       verdict: 'pass',
       score: 0.96,
       trace_id: 'tr_cfg_8841a0',
       blocking_issues: [],
-      non_blocking_issues: ['Consider pinning Redis alpine digest in compose.yaml'],
+      non_blocking_issues: ['Pin pgvector image digest for production deployments'],
       evidence_checked: [
         'healthcheck endpoints verified on :8000/health',
         'schema validation enforced on all write tools',
@@ -140,107 +172,101 @@ export const mockReports: EngineeringReport[] = [
     },
     markdown: `# Service Topology & Runbook
 
-This configuration defines the local Docker Compose stack separating deterministic policy gates, FastAPI agent orchestration, and vector/structured stores.
+Local Docker Compose topology separating deterministic policy gates, FastAPI agent orchestration, and PostgreSQL (pgvector) retrieval.
 
 \`\`\`mermaid
 flowchart LR
-    U["Web Client (Vite :5173)"] --> API["FastAPI Gateway (:8000)"]
-    API --> PG["Deterministic Policy Gate"]
-    PG --> AG["Agent Reasoning Loop"]
-    AG --> RET["Hybrid Retriever (BM25 + Dense)"]
+    U["Web Client (:3000)"] --> API["FastAPI Gateway (:8000)"]
+    API --> RT["Intent Router + Cache"]
+    RT --> PG["Policy Gate"]
+    PG --> AG["AgentLoop"]
+    AG --> RET["Hybrid Retriever (pgvector + tsvector)"]
     AG --> REV["Independent Reviewer"]
-    REV --> OUT["Validated Section 14 JSON"]
 \`\`\`
 
-## Guardrail Checklist
+## Guardrails
 - **Strict Input Schemas**: Every tool validates arguments before execution.
-- **Bounded Loops**: \`max_iterations = 5\`, \`max_tokens = 8192\`, repeated-failure stop rule \`>= 2\`.
-- **Observability**: Every request emits \`trace_id\`, \`run_id\`, token counts, and latency metrics.`,
+- **Bounded Loops**: \`max_iterations = 8\`, repeated-failure circuit breaker \`>= 2\`.
+- **Observability**: Every request writes \`trace_id\`, \`route_intent\`, cache status, tokens, and latency to \`logs/traces.jsonl\`.`,
   },
   {
     id: 'rep-swinpath-eval',
     index: '02',
     tag: 'REPORT',
-    title: 'Technical reports',
-    summary: 'Architecture decisions, evaluation criteria, and trade-offs.',
+    title: 'SwinPath vs. COS40007 trade-offs',
+    summary: 'RAG + DAG advising metrics compared with RT-DETR-l ONNX benchmarks.',
     date: '2026-12-06',
     reviewer: {
       verdict: 'pass',
-      score: 0.93,
+      score: 0.94,
       trace_id: 'tr_rep_4429c2',
       blocking_issues: [],
-      non_blocking_issues: ['Add stain-normalization latency breakdown per slide'],
+      non_blocking_issues: ['Profile CPU preprocessing variance in GC10-DET ONNX pipeline'],
       evidence_checked: [
-        'AUC-ROC 0.964 reproduced on held-out test split',
-        'Grad-CAM overlays inspected across 30 pathology tiles',
+        'SwinPath 95.65% Hit Rate@1 and 93.14% cold-start NDCG@3 verified in BENCHMARK_REPORT.md',
+        'GC10-DET RT-DETR-l 0.6875 test mAP@50 and 2.47e-04 ONNX parity verified in reports/',
       ],
       recommended_next_step: 'accept',
     },
-    markdown: `# SwinPath vs. COS40007 Vision Pipeline Trade-offs
+    markdown: `# SwinPath vs. COS40007 Trade-offs
 
-Comparing hierarchical shifted-window attention (**SwinPath**) against real-time single-stage defect localization (**COS40007**).
+Comparing citation-grounded RAG + NetworkX DAG advising (**SwinPath**) against NMS-free steel defect localization (**COS40007 GC10-DET**).
 
 \`\`\`mermaid
 graph TD
-    WSI["Whole-Slide Image (WSI)"] --> TILE["256x256 Patch Tiler"]
-    TILE --> NORM["Macenko Stain Norm"]
-    NORM --> SWIN["Swin-Tiny Backbone"]
-    SWIN --> CAM["Grad-CAM Attribution"]
-    CAM --> GATE["Confidence Policy Gate"]
+    Q["Student Query"] --> RET["pgvector Retrieval (all-MiniLM-L6-v2)"]
+    RET --> DAG["NetworkX Prerequisite DAG"]
+    DAG --> RF["200-Tree Random Forest Ranker"]
+    RF --> VER["Closed-World Unit Validator + Citations"]
 \`\`\`
 
-| Metric | SwinPath | COS40007 Defect |
+| Metric | SwinPath (COS40005) | Metallic Defect Detection (COS40007) |
 | :--- | :--- | :--- |
-| Primary Objective | Slide-level AUC-ROC | Real-time mAP@0.5 |
-| Observed Score | \`0.964\` | \`0.918\` |
-| Latency | \`42ms / tile\` | \`14.7ms / frame (68 FPS)\` |
-| Explainability | Grad-CAM Saliency | Bounding Box + Calibrated Score |
+| Primary Objective | Grounded QA & Zero-PVR Advising | Industrial Defect Localization (10 classes) |
+| Observed Score | \`95.65% Hit@1 · 93.14% Cold-Start NDCG@3\` | \`0.6875 Test mAP@50 · 0.6785 Mean F1\` |
+| Latency / Parity | \`0.00% Prerequisite Violations\` | \`20.71 ms CUDA P50 · 2.47e-04 ONNX diff\` |
+| Guardrails | Closed-world unit validator + abstention | Deterministic Tier 1–3 Streamlit triage |
 
-> Deterministic policy thresholds reject low-confidence predictions and route edge cases to human review.`,
+> Both systems keep hard safety and curriculum rules in deterministic code outside the neural model.`,
   },
   {
-    id: 'wk-log-w49',
+    id: 'wk-log-w51',
     index: '03',
     tag: 'WEEKLY',
-    title: 'Weekly progress logs',
-    summary: 'What changed, what I learned, and what I’ll test next.',
-    date: '2026-12-11',
+    title: 'Weekly progress log — W51',
+    summary: 'Repository ingestion, COS30082 fusion checks, and COS30018 routing docs.',
+    date: '2026-12-16',
     reviewer: {
-      verdict: 'uncertain',
-      score: 0.78,
+      verdict: 'pass',
+      score: 0.92,
       trace_id: 'tr_wk_1903f7',
       blocking_issues: [],
-      non_blocking_issues: [
-        'PR-AUC regression suite needs 10 additional boundary cases for fraud velocity spikes',
-      ],
+      non_blocking_issues: ['Expand live multi-turn RAG regression cases for COS30018 VRP'],
       evidence_checked: [
-        'Credit Card Fraud Detection PR-AUC 0.892 logged',
-        'COS30082 EER 1.42% verified on validation fold',
+        'COS30082 Triplet 96.52% ROC-AUC and 8.78 us AdaptiveSecurityFusion verified',
+        'COS30018 SPADE/XMPP auction + A* OSM road routing + 4-model MLBidPredictor documented',
       ],
-      recommended_next_step: 'human_review',
+      recommended_next_step: 'accept',
     },
-    markdown: `# Weekly Engineering Log — Week 49
+    markdown: `# Weekly Engineering Log — W51
 
-## What Changed
-1. Integrated **Section 14 JSON output contracts** into the RAG Assistant trace drawer.
-2. Added **Independent Reviewer** verdict badges (\`pass | fail | uncertain\`) to all technical reports.
-3. Calibrated **Credit Card Fraud Detection** threshold to hold FPR at \`0.08%\`.
+## Changes
+1. Populated **SwinPath**, **COS40007**, **COS30082**, and **COS30018 Vehicle Routing** case studies directly from cloned repositories and indexed them into \`pgvector\`.
+2. Verified **COS30082** \`AdaptiveSecurityFusion\` anti-poisoning gates (\`liveness >= 0.70\`, \`similarity >= 0.75\`) at \`8.78 µs/frame\` CPU overhead.
+3. Documented **COS30018** SPADE/XMPP CVRP auctions over Ho Chi Minh City OSM road graphs with A* + 2-opt and real-data-only scikit-learn bid advisors.
 
 \`\`\`mermaid
 sequenceDiagram
-    participant User
-    participant Router as Deterministic Router
-    participant Agent as RAG Agent
-    participant Reviewer as Independent Reviewer
-    User->>Router: Submit query
-    Router->>Agent: Route to retrieval loop
-    Agent-->>Reviewer: Candidate answer + facts_used
-    Reviewer-->>User: Verdict + trace_id + Section 14 JSON
-\`\`\`
-
-## Next Steps
-- Expand fraud velocity boundary tests before promoting the model to \`pass\`.
-- Wire live FastAPI \`/api/chat\` streaming metrics to the frontend trace drawer.`,
+    participant Admin
+    participant MRA as MRA Coordinator
+    participant DA as 20 DeliveryAgents
+    participant Opt as A* OSM Optimizer
+    Admin->>MRA: Submit parcel batch
+    MRA->>DA: Broadcast CFP (FIPA ACL / XMPP)
+    DA-->>MRA: Propose heuristic + ML-advised bids
+    MRA->>Opt: Solve assigned stops on OSM graph
+    Opt-->>Admin: Stream routes via WebSocket + MapLibre GL
+\`\`\``,
   },
 ];
 
@@ -252,31 +278,30 @@ export function buildFallbackTrace(query: string): {
   const traceId = `tr_local_${Math.random().toString(36).slice(2, 8)}`;
   const runId = `run_${Date.now().toString(36)}`;
 
-  if (q.includes('swinpath') || q.includes('pathology')) {
+  if (q.includes('swinpath') || q.includes('cos40005') || q.includes('syllabus')) {
     return {
       answer:
-        '**SwinPath** uses a hierarchical Swin Transformer with Macenko stain normalization on 256×256 WSI tiles, achieving **0.964 AUC-ROC** at **42ms/tile** with Grad-CAM visual attribution for pathologist review.',
+        '**SwinPath (COS40005)** pairs PostgreSQL (`pgvector`) retrieval over `all-MiniLM-L6-v2` embeddings with local Ollama (`qwen2.5:3b`) and a closed-world unit-code validator (**95.65% Hit Rate@1**, **0.9710 MRR**, **100% Citation Validity Rate**, **100% Abstention F1** across 28 RAG cases), plus a NetworkX prerequisite DAG and 200-tree Random Forest ranker (**93.14% cold-start NDCG@3**, **90.57% overall NDCG@3**, **0.00% PVR** across 25 cases).',
       trace: {
         trace_id: traceId,
         run_id: runId,
-        model: 'gemini-neon-4 (fallback-harness)',
-        latency_ms: 312,
-        prompt_tokens: 418,
-        completion_tokens: 94,
-        total_tokens: 512,
-        cost_usd: 0.0008,
+        model: 'local-fallback',
+        latency_ms: 12,
+        prompt_tokens: 0,
+        completion_tokens: 0,
+        total_tokens: 0,
+        cost_usd: 0.0,
         contract: {
           status: 'done',
-          reasoning_summary:
-            'Matched query to SwinPath project record in site.config.yaml and retrieved verified AUC-ROC and latency metrics.',
+          reasoning_summary: 'Served SwinPath metrics from local project config.',
           facts_used: [
-            'content/site.config.yaml#projects[swinpath].metrics: AUC-ROC=0.964, Inference=42ms/tile',
-            'Macenko stain normalization + Grad-CAM saliency overlays',
+            'content/projects/swinpath.md: 95.65% Hit@1, 0.9710 MRR, 100% Citation Validity & Abstention F1',
+            'NetworkX DAG + 200-tree Random Forest: 93.14% cold-start NDCG@3, 0.00% PVR',
           ],
           next_action: {
             type: 'response',
             name: 'emit_cited_answer',
-            arguments: { project_id: 'swinpath', include_metrics: true },
+            arguments: { project_id: 'swinpath' },
           },
           uncertainties: [],
           success_evidence: ['project_record_loaded:swinpath'],
@@ -285,67 +310,97 @@ export function buildFallbackTrace(query: string): {
     };
   }
 
-  if (q.includes('cos40007') || q.includes('defect') || q.includes('metallic')) {
+  if (q.includes('cos40007') || q.includes('defect') || q.includes('metallic') || q.includes('rt-detr')) {
     return {
       answer:
-        '**COS40007 Metallic Surface Defect Detection** pairs YOLOv8 detection heads with a calibrated ResNet-50 verifier on NEU-DET steel defects, reaching **0.918 mAP@0.5** at **68 FPS** with deterministic false-positive gating.',
+        '**Metallic Surface Defect Detection (COS40007)** benchmarks `YOLOv8s` (`0.6714` val mAP@50) and NMS-free `RT-DETR-l` (`0.6962` val mAP@50) across 10 GC10-DET defect classes with CLAHE and Albumentations. On 345 frozen test images, `RT-DETR-l` reached **0.6875 mAP@50**, **0.3296 mAP@50:95**, **0.6866 Precision**, **0.7000 Recall**, and **0.6785 Mean F1**, exporting to FP32 ONNX (`2.47e-04` max_abs_diff) at **20.71 ms CUDA inference P50** (**29.92 ms / 33.4 FPS** end-to-end P50) with a Tier 1–3 Streamlit triage UI.',
       trace: {
         trace_id: traceId,
         run_id: runId,
-        model: 'gemini-neon-4 (fallback-harness)',
-        latency_ms: 289,
-        prompt_tokens: 392,
-        completion_tokens: 86,
-        total_tokens: 478,
-        cost_usd: 0.0007,
+        model: 'local-fallback',
+        latency_ms: 12,
+        prompt_tokens: 0,
+        completion_tokens: 0,
+        total_tokens: 0,
+        cost_usd: 0.0,
         contract: {
           status: 'done',
-          reasoning_summary:
-            'Retrieved COS40007 defect detection specification and performance benchmarks from local portfolio index.',
+          reasoning_summary: 'Served COS40007 GC10-DET benchmarks and ONNX runtime metrics.',
           facts_used: [
-            'mAP@0.5 = 0.918, Throughput = 68 FPS',
-            'Targets 6 NEU-DET defect classes with deterministic threshold gating',
+            'RT-DETR-l frozen test (345 images): 0.6875 mAP@50, 0.6866 P, 0.7000 R, 0.6785 F1',
+            'ONNX FP32 parity 2.47e-04; CUDA P50 20.71 ms inference / 29.92 ms end-to-end',
           ],
           next_action: {
             type: 'response',
             name: 'emit_cited_answer',
-            arguments: { project_id: 'cos40007-defect' },
+            arguments: { project_id: 'metallic-surface-defect' },
           },
           uncertainties: [],
-          success_evidence: ['project_record_loaded:cos40007-defect'],
+          success_evidence: ['project_record_loaded:metallic-surface-defect'],
         },
       },
     };
   }
 
-  if (q.includes('cos30082') || q.includes('biometric') || q.includes('fraud')) {
+  if (q.includes('cos30082') || q.includes('biometric') || q.includes('spoof') || q.includes('arcface')) {
     return {
       answer:
-        '**COS30082 Biometric Verification** achieves **1.42% EER** using ArcFace embeddings, while **Credit Card Fraud Detection** reaches **0.892 PR-AUC** at **0.08% FPR** using cost-sensitive XGBoost and SHAP attributions.',
+        '**Biometric Attendance & Anti-Spoofing (COS30082)** pairs a `110 px` proximity gate and `2.2×` context-cropped `AntiSpoofNet` (**100.0% ROC-AUC / 0.00% ACER** on MSU-MFSD val, live `tau = 0.25`) with Triplet `MetricFaceNet` (**96.52% ROC-AUC**, **9.46% EER** on 8,805 CMU 11-785 pairs), Softmax (`89.94%`), and ArcFace (`87.29%`), plus a distilled ResNet18 emotion student (**69.94%** RAF-DB test accuracy at **1.05 ms** on RTX 4060) and `AdaptiveSecurityFusion` (`8.78 µs/frame` CPU overhead).',
       trace: {
         trace_id: traceId,
         run_id: runId,
-        model: 'gemini-neon-4 (fallback-harness)',
-        latency_ms: 345,
-        prompt_tokens: 440,
-        completion_tokens: 102,
-        total_tokens: 542,
-        cost_usd: 0.0009,
+        model: 'local-fallback',
+        latency_ms: 12,
+        prompt_tokens: 0,
+        completion_tokens: 0,
+        total_tokens: 0,
+        cost_usd: 0.0,
         contract: {
           status: 'done',
-          reasoning_summary:
-            'Synthesized biometric verification (COS30082) and tabular anomaly detection (Credit Card Fraud) metrics.',
+          reasoning_summary: 'Served COS30082 verification, anti-spoofing, and distillation metrics.',
           facts_used: [
-            'COS30082: EER=1.42%, TAR@1e-3 FAR=97.9%',
-            'Credit Card Fraud: PR-AUC=0.892, FPR=0.08%',
+            'Triplet MetricFaceNet: 96.52% ROC-AUC, 9.46% EER; AntiSpoofNet: 100.0% MSU-MFSD val ROC-AUC',
+            'Distilled ResNet18: 69.94% RAF-DB acc at 1.05 ms; AdaptiveSecurityFusion: 8.78 us/frame',
           ],
           next_action: {
             type: 'response',
             name: 'emit_cited_answer',
-            arguments: { project_ids: ['cos30082-biometric', 'credit-fraud'] },
+            arguments: { project_id: 'biometric-attendance' },
           },
           uncertainties: [],
-          success_evidence: ['project_records_verified:2'],
+          success_evidence: ['project_record_loaded:biometric-attendance'],
+        },
+      },
+    };
+  }
+
+  if (q.includes('cos30018') || q.includes('routing') || q.includes('vrp') || q.includes('spade') || q.includes('smartfm')) {
+    return {
+      answer:
+        '**COS30018 Multi-Agent Vehicle Routing** solves CVRP over Ho Chi Minh City OpenStreetMap road graphs with a **SPADE + Prosody XMPP** multi-agent auction (MRA coordinator, DispatcherAgent, MonitorAgent, LoggerAgent, and 20 DeliveryAgents). It combines **A* + 2-opt** and **Dijkstra** road-distance routing with **Genetic Algorithm** and **Greedy** baselines, a 4-model scikit-learn `MLBidPredictor` (trained strictly on `>= 50` real auction samples), and a React + MapLibre GL WebSocket UI.',
+      trace: {
+        trace_id: traceId,
+        run_id: runId,
+        model: 'local-fallback',
+        latency_ms: 12,
+        prompt_tokens: 0,
+        completion_tokens: 0,
+        total_tokens: 0,
+        cost_usd: 0.0,
+        contract: {
+          status: 'done',
+          reasoning_summary: 'Served COS30018 Multi-Agent VRP architecture and optimizer summary.',
+          facts_used: [
+            'SPADE/XMPP auction: MRA + 20 DeliveryAgents + DispatcherAgent + MonitorAgent + LoggerAgent',
+            'Optimizers: A* + 2-opt (OSM), Dijkstra (OSM), GA, Greedy; 4-model scikit-learn MLBidPredictor',
+          ],
+          next_action: {
+            type: 'response',
+            name: 'emit_cited_answer',
+            arguments: { project_id: 'smartfm-tbrgs' },
+          },
+          uncertainties: [],
+          success_evidence: ['project_record_loaded:smartfm-tbrgs'],
         },
       },
     };
@@ -353,32 +408,27 @@ export function buildFallbackTrace(query: string): {
 
   return {
     answer:
-      'This portfolio workbench follows **GEMINI.md**: deterministic policy gates wrap model reasoning, every agent response conforms to the **Section 14 JSON output contract**, and technical reports carry **Section 15 Independent Reviewer** verdicts. Ask about **SwinPath**, **COS40007**, **COS30082**, or **Credit Card Fraud Detection** for specific metrics.',
+      'Backend `:8000` is offline; running in local fallback mode. Ask about **SwinPath (COS40005)**, **Metallic Surface Defect Detection (COS40007)**, **Biometric Attendance & Anti-Spoofing (COS30082)**, or **COS30018 Multi-Agent Vehicle Routing**.',
     trace: {
       trace_id: traceId,
       run_id: runId,
-      model: 'gemini-neon-4 (fallback-harness)',
-      latency_ms: 264,
-      prompt_tokens: 360,
-      completion_tokens: 92,
-      total_tokens: 452,
-      cost_usd: 0.0007,
+      model: 'local-fallback',
+      latency_ms: 8,
+      prompt_tokens: 0,
+      completion_tokens: 0,
+      total_tokens: 0,
+      cost_usd: 0.0,
       contract: {
         status: 'done',
-        reasoning_summary:
-          'FastAPI backend at localhost:8000 is offline; served grounded overview from local typed fallback store.',
-        facts_used: [
-          'GEMINI.md Section 14 JSON output contract',
-          'GEMINI.md Section 15 Independent Reviewer rubric',
-          '4 portfolio projects indexed in content/site.config.yaml',
-        ],
+        reasoning_summary: 'Backend at localhost:8000 unreachable; served local overview.',
+        facts_used: ['4 projects indexed in content/site.config.yaml'],
         next_action: {
           type: 'response',
           name: 'emit_cited_answer',
           arguments: { mode: 'fallback_local' },
         },
-        uncertainties: ['Live FastAPI backend (:8000) not reachable; using local fallback trace.'],
-        success_evidence: ['schema_validated:section_14_contract'],
+        uncertainties: ['Live FastAPI backend (:8000) not reachable.'],
+        success_evidence: ['local_fallback_ready'],
       },
     },
   };

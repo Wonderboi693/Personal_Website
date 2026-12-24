@@ -2,15 +2,18 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from app.harness.llm_client import MarkdownDraft, generate_structured
+from app.harness.observability import record_request_trace, summarize_run_events
 from app.harness.reviewer import ReviewVerdict, review_draft
-from app.observability.tracer import RunTracer
+from app.observability.tracer import DEFAULT_TRACE_PATH, RunTracer
 
 router = APIRouter(prefix="/api/workflows", tags=["workflows"])
 
@@ -82,8 +85,10 @@ async def weekly_report(
     request: Request,
     payload: WeeklyReportRequest | None = None,
 ) -> WorkflowReportResponse:
+    t0 = time.perf_counter()
     req = payload or WeeklyReportRequest()
-    tracer = RunTracer()
+    trace_path: Path = getattr(request.app.state, "trace_path", DEFAULT_TRACE_PATH)
+    tracer = RunTracer(trace_path=trace_path)
     tracer.emit("run_started", workflow="weekly-report", days=req.days)
 
     mcp = request.app.state.mcp_manager
@@ -137,6 +142,24 @@ async def weekly_report(
         saved = True
 
     tracer.emit("run_completed", status=verdict.verdict, saved=saved)
+    summary = summarize_run_events(tracer.events)
+    record_request_trace(
+        trace_id=tracer.trace_id,
+        route_intent="workflow",
+        route_reason="weekly-report workflow",
+        cached=False,
+        cache_status="bypassed",
+        provider=str(summary["provider"]),
+        model=str(summary["model"]),
+        fallback_triggered=bool(summary["fallback_triggered"]),
+        tool_calls=list(summary["tool_calls"]),
+        latency_ms=(time.perf_counter() - t0) * 1000.0,
+        input_tokens=int(summary["input_tokens"]),
+        output_tokens=int(summary["output_tokens"]),
+        status="saved" if saved else "rejected",
+        error=summary["error"],
+        trace_path=trace_path,
+    )
     return WorkflowReportResponse(
         status="saved" if saved else "rejected",
         filename=filename,
@@ -157,7 +180,9 @@ async def technical_report(
     if not _SLUG_RE.match(payload.project_slug):
         raise ValueError("Invalid project_slug format.")
 
-    tracer = RunTracer()
+    t0 = time.perf_counter()
+    trace_path: Path = getattr(request.app.state, "trace_path", DEFAULT_TRACE_PATH)
+    tracer = RunTracer(trace_path=trace_path)
     tracer.emit("run_started", workflow="technical-report", project_slug=payload.project_slug)
 
     mcp = request.app.state.mcp_manager
@@ -219,6 +244,24 @@ async def technical_report(
         saved = True
 
     tracer.emit("run_completed", status=verdict.verdict, saved=saved)
+    summary = summarize_run_events(tracer.events)
+    record_request_trace(
+        trace_id=tracer.trace_id,
+        route_intent="workflow",
+        route_reason=f"technical-report workflow ({payload.project_slug})",
+        cached=False,
+        cache_status="bypassed",
+        provider=str(summary["provider"]),
+        model=str(summary["model"]),
+        fallback_triggered=bool(summary["fallback_triggered"]),
+        tool_calls=list(summary["tool_calls"]),
+        latency_ms=(time.perf_counter() - t0) * 1000.0,
+        input_tokens=int(summary["input_tokens"]),
+        output_tokens=int(summary["output_tokens"]),
+        status="saved" if saved else "rejected",
+        error=summary["error"],
+        trace_path=trace_path,
+    )
     return WorkflowReportResponse(
         status="saved" if saved else "rejected",
         filename=filename,

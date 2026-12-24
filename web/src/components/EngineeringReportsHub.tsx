@@ -1,7 +1,7 @@
-import { Fragment, useState } from 'react';
+import { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { X, ShieldCheck, Play, Sparkles } from 'lucide-react';
+import { X, Play } from 'lucide-react';
 import { postTechnicalReport, postWeeklyReport } from '../lib/api';
 import type { EngineeringReport, WorkflowReportResponse } from '../types/portfolio';
 import { MermaidDiagram } from './MermaidDiagram';
@@ -15,8 +15,14 @@ const REPORT_PROJECTS = [
   { label: 'SwinPath', slug: 'swinpath' },
   { label: 'Metallic Defect Detection', slug: 'metallic-surface-defect' },
   { label: 'Biometric Verification', slug: 'biometric-attendance' },
-  { label: 'SmartFM & TBRGS', slug: 'smartfm-tbrgs' },
+  { label: 'COS30018 Vehicle Routing', slug: 'smartfm-tbrgs' },
 ];
+
+const TAG_STYLES: Record<EngineeringReport['tag'], string> = {
+  CONFIG: 'border-pastel bg-ice/75 text-slate-blue',
+  REPORT: 'border-lavender bg-lavender/35 text-lavender-ink',
+  WEEKLY: 'border-sand bg-sand/50 text-sand-ink',
+};
 
 export function EngineeringReportsHub({ reports }: EngineeringReportsHubProps) {
   const [activeReport, setActiveReport] = useState<EngineeringReport | null>(null);
@@ -25,6 +31,15 @@ export function EngineeringReportsHub({ reports }: EngineeringReportsHubProps) {
   const [workflowLoading, setWorkflowLoading] = useState(false);
   const [workflowError, setWorkflowError] = useState<string | null>(null);
   const [workflowOutput, setWorkflowOutput] = useState<WorkflowReportResponse | null>(null);
+
+  useEffect(() => {
+    if (!activeReport) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveReport(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeReport]);
 
   const runWeekly = async () => {
     setWorkflowLoading(true);
@@ -53,213 +68,241 @@ export function EngineeringReportsHub({ reports }: EngineeringReportsHubProps) {
   };
 
   return (
-    <section id="writing" className="mx-auto max-w-[1280px] px-6 md:px-20 pt-[57px] pb-[60px] flex flex-col gap-[25px]">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <span className="font-mono text-[12px] leading-[16px] text-[#D3FA83]">
-            05 / WRITING
-          </span>
-          <h2 className="text-[34px] md:text-[41px] font-semibold leading-[1.17] tracking-[-0.0439em] text-[#F0F3EF]">
-            Engineering notes
-          </h2>
-          <p className="text-[15px] font-normal leading-[24px] text-[#ADB8C0]">
-            The decisions, configurations, and progress behind the projects — audited by the Independent Reviewer.
-          </p>
+    <section id="writing" className="w-full">
+      <div className="mx-auto max-w-[1140px] px-5 py-12 md:px-10 md:py-16 flex flex-col gap-7">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.06em] text-slate-blue">
+              <span>05 / NOTES</span>
+              <span className="h-px w-8 bg-pastel" aria-hidden="true" />
+            </div>
+            <h2 className="font-display text-[34px] md:text-[42px] font-medium leading-[1.1] tracking-[-0.025em] text-ink">
+              Engineering notes
+            </h2>
+            <p className="max-w-[58ch] text-[16px] leading-[1.65] text-ink-body">
+              Runbooks, trade-off notes, and weekly logs checked against repository evidence.
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Engineering notes views"
+            className="paper-surface inline-flex self-start rounded-[4px] p-0.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'notes'}
+              onClick={() => setActiveTab('notes')}
+              className={`rounded-[3px] px-3.5 py-1.5 font-mono text-[12px] transition-colors cursor-pointer ${
+                activeTab === 'notes'
+                  ? 'bg-pastel text-ink font-medium'
+                  : 'text-ink-muted hover:text-slate-blue'
+              }`}
+            >
+              Notes
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'studio'}
+              onClick={() => setActiveTab('studio')}
+              className={`rounded-[3px] px-3.5 py-1.5 font-mono text-[12px] transition-colors cursor-pointer ${
+                activeTab === 'studio'
+                  ? 'bg-pastel text-ink font-medium'
+                  : 'text-ink-muted hover:text-slate-blue'
+              }`}
+            >
+              Workflows
+            </button>
+          </div>
         </div>
 
-        <div className="inline-flex rounded-[6px] border border-[#303945] bg-[#151B23] p-1 self-start">
-          <button
-            type="button"
-            onClick={() => setActiveTab('notes')}
-            className={`rounded-[4px] px-3 py-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
-              activeTab === 'notes'
-                ? 'bg-[#D3FA83] text-[#10151C] font-semibold'
-                : 'text-[#ADB8C0] hover:text-[#F0F3EF]'
-            }`}
-          >
-            Published Notes
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('studio')}
-            className={`inline-flex items-center gap-1.5 rounded-[4px] px-3 py-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
-              activeTab === 'studio'
-                ? 'bg-[#D3FA83] text-[#10151C] font-semibold'
-                : 'text-[#ADB8C0] hover:text-[#F0F3EF]'
-            }`}
-          >
-            <Sparkles className="h-3 w-3" />
-            Workflows Studio
-          </button>
-        </div>
-      </div>
-
-      {activeTab === 'studio' ? (
-        <div className="rounded-[10px] border border-[#303945] bg-[#151B23] p-6 flex flex-col gap-5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                disabled={workflowLoading}
-                onClick={runWeekly}
-                className="inline-flex items-center gap-2 rounded-[6px] bg-[#D3FA83] px-4 py-2 font-mono text-[12px] font-semibold text-[#10151C] hover:brightness-95 disabled:opacity-40 cursor-pointer"
-              >
-                <Play className="h-3.5 w-3.5" />
-                Weekly Engineering Report
-              </button>
-
-              <div className="flex items-center gap-2">
-                <select
-                  value={selectedSlug}
-                  onChange={(e) => setSelectedSlug(e.target.value)}
-                  className="rounded-[6px] border border-[#303945] bg-[#0E1115] px-3 py-2 font-mono text-[12px] text-[#F0F3EF] focus:border-[#D3FA83] focus:outline-none"
-                >
-                  {REPORT_PROJECTS.map((p) => (
-                    <option key={p.slug} value={p.slug}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
+        {activeTab === 'studio' ? (
+          <div className="paper-surface rounded-[6px] p-6 flex flex-col gap-5">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   disabled={workflowLoading}
-                  onClick={runTechnical}
-                  className="inline-flex items-center gap-2 rounded-[6px] border border-[#303945] bg-[#202934] px-4 py-2 font-mono text-[12px] text-[#F0F3EF] hover:border-[#D3FA83] hover:text-[#D3FA83] disabled:opacity-40 cursor-pointer"
+                  onClick={runWeekly}
+                  className="inline-flex items-center gap-2 rounded-[4px] border border-slate-blue/40 bg-pastel px-3.5 py-2 font-mono text-[12px] font-medium text-ink hover:bg-slate-blue hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
                 >
                   <Play className="h-3.5 w-3.5" />
-                  Technical Architecture Report
+                  Run weekly report
                 </button>
+
+                <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Project for technical report"
+                  value={selectedSlug}
+                  onChange={(e) => setSelectedSlug(e.target.value)}
+                  className="max-w-full rounded-[4px] border border-hairline bg-white/90 px-3 py-2 font-mono text-[12px] text-ink focus:border-slate-blue"
+                >
+                    {REPORT_PROJECTS.map((p) => (
+                      <option key={p.slug} value={p.slug}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={workflowLoading}
+                    onClick={runTechnical}
+                    className="inline-flex items-center gap-2 rounded-[4px] border border-slate-blue bg-surface px-3.5 py-2 font-mono text-[12px] font-medium text-slate-blue hover:bg-ice hover:text-ink disabled:opacity-40 transition-colors cursor-pointer"
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    Run report
+                  </button>
+                </div>
               </div>
+
+              {workflowLoading && (
+                <span className="font-mono text-[12px] text-slate-blue">
+                  Running report...
+                </span>
+              )}
             </div>
 
-            {workflowLoading && (
-              <span className="font-mono text-[12px] text-[#D3FA83] animate-pulse">
-                Running synthesis + Independent Reviewer gate...
-              </span>
+            {workflowError && (
+              <div className="border-l-2 border-peach-ink bg-peach/30 px-4 py-2.5 font-mono text-[12px] text-peach-ink">
+                {workflowError}
+              </div>
+            )}
+
+            {workflowOutput && (
+              <div className="border-t border-ice pt-5 flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ice pb-3">
+                  <div className="flex items-center gap-2 font-mono text-[12px] text-ink">
+                    <span className="text-slate-blue font-medium">{workflowOutput.filename}</span>
+                    <span className="text-ink-muted">·</span>
+                    <span
+                      className={
+                        workflowOutput.saved
+                          ? 'font-medium text-sage-ink'
+                          : 'font-medium text-sand-ink'
+                      }
+                    >
+                      {workflowOutput.saved ? 'saved' : 'not saved'}
+                    </span>
+                  </div>
+                  <ReviewerBadge
+                    reviewer={{
+                      verdict: workflowOutput.verdict,
+                      score: workflowOutput.score,
+                      trace_id: workflowOutput.trace_id,
+                      blocking_issues: workflowOutput.blocking_issues,
+                      non_blocking_issues: [],
+                      evidence_checked: [],
+                      recommended_next_step:
+                        workflowOutput.verdict === 'pass' ? 'accept' : 'revise',
+                    }}
+                  />
+                </div>
+
+                {workflowOutput.blocking_issues.length > 0 && (
+                  <ul className="list-disc pl-5 font-mono text-[12px] text-peach-ink space-y-1">
+                    {workflowOutput.blocking_issues.map((issue) => (
+                      <li key={issue}>{issue}</li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="report-prose">
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      code({ className, children, ...props }) {
+                        const match = /language-(\w+)/.exec(className || '');
+                        const codeText = String(children).replace(/\n$/, '');
+                        if (match?.[1] === 'mermaid') {
+                          return <MermaidDiagram chart={codeText} />;
+                        }
+                        return (
+                          <code className={className} {...props}>
+                            {children}
+                          </code>
+                        );
+                      },
+                    }}
+                  >
+                    {workflowOutput.markdown.replace(/^---[\s\S]*?---\s*/, '')}
+                  </ReactMarkdown>
+                </div>
+              </div>
             )}
           </div>
-
-          {workflowError && (
-            <div className="rounded-[8px] border border-red-400/40 bg-red-400/10 px-4 py-3 font-mono text-[12px] text-red-200">
-              {workflowError}
-            </div>
-          )}
-
-          {workflowOutput && (
-            <div className="rounded-[8px] border border-[#303945] bg-[#0E1115] p-5 flex flex-col gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#303945] pb-3">
-                <div className="flex items-center gap-2 font-mono text-[12px] text-[#F0F3EF]">
-                  <span className="text-[#D3FA83]">{workflowOutput.filename}</span>
-                  <span className="text-[#ADB8C0]">·</span>
-                  <span className="text-[#ADB8C0]">
-                    {workflowOutput.saved ? 'SAVED TO REPORTS' : 'NOT SAVED'}
+        ) : (
+          <div className="paper-surface divide-y divide-hairline rounded-[6px] overflow-hidden">
+            {reports.map((report) => (
+              <button
+                key={report.id}
+                type="button"
+                onClick={() => setActiveReport(report)}
+                className="group w-full text-left flex flex-col md:flex-row md:items-center gap-2.5 md:gap-6 px-5 md:px-8 py-5 hover:bg-ice/35 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3 shrink-0 font-mono text-[11px]">
+                  <span className="text-ink-muted">{report.index}</span>
+                  <span
+                    className={`rounded-[3px] border px-2 py-0.5 font-medium ${
+                      TAG_STYLES[report.tag]
+                    }`}
+                  >
+                    {report.tag}
                   </span>
                 </div>
-                <ReviewerBadge
-                  reviewer={{
-                    verdict: workflowOutput.verdict,
-                    score: workflowOutput.score,
-                    trace_id: workflowOutput.trace_id,
-                    blocking_issues: workflowOutput.blocking_issues,
-                    non_blocking_issues: [],
-                    evidence_checked: [],
-                    recommended_next_step:
-                      workflowOutput.verdict === 'pass' ? 'accept' : 'revise',
-                  }}
-                />
-              </div>
 
-              {workflowOutput.blocking_issues.length > 0 && (
-                <ul className="list-disc pl-5 font-mono text-[12px] text-red-300 space-y-1">
-                  {workflowOutput.blocking_issues.map((issue) => (
-                    <li key={issue}>{issue}</li>
-                  ))}
-                </ul>
-              )}
+                <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                  <span className="font-display text-[19px] font-medium text-ink">
+                    {report.title}
+                  </span>
+                  <span className="text-[15px] leading-[1.55] text-ink-body">
+                    {report.summary}
+                  </span>
+                </div>
 
-              <div className="report-prose">
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  components={{
-                    code({ className, children, ...props }) {
-                      const match = /language-(\w+)/.exec(className || '');
-                      const codeText = String(children).replace(/\n$/, '');
-                      if (match?.[1] === 'mermaid') {
-                        return <MermaidDiagram chart={codeText} />;
-                      }
-                      return (
-                        <code className={className} {...props}>
-                          {children}
-                        </code>
-                      );
-                    },
-                  }}
-                >
-                  {workflowOutput.markdown.replace(/^---[\s\S]*?---\s*/, '')}
-                </ReactMarkdown>
-              </div>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="rounded-[10px] border border-[#303945] bg-[#151B23] overflow-hidden">
-        {reports.map((report, idx) => (
-          <Fragment key={report.id}>
-            {idx > 0 && <div className="h-px w-full bg-[#303945]" />}
-            <button
-              type="button"
-              onClick={() => setActiveReport(report)}
-              className="w-full text-left flex flex-col md:flex-row md:items-center gap-3 md:gap-[18px] px-[22px] py-4 hover:bg-[#1B222C] transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-[18px] shrink-0">
-                <span className="font-mono text-[11px] leading-[14px] text-[#ADB8C0]">
-                  {report.index}
-                </span>
-                <span className="w-[72px] font-mono text-[11px] leading-[14px] text-[#D3FA83]">
-                  {report.tag}
-                </span>
-              </div>
-
-              <div className="flex-1 flex flex-col gap-[3px]">
-                <span className="text-[16px] font-semibold leading-[21px] text-[#F0F3EF]">
-                  {report.title}
-                </span>
-                <span className="text-[13px] font-normal leading-[17px] text-[#ADB8C0]">
-                  {report.summary}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between md:justify-end gap-4 shrink-0">
-                <ReviewerBadge reviewer={report.reviewer} compact />
-                <span className="font-mono text-[16px] leading-[21px] text-[#D3FA83]">
-                  →
-                </span>
-              </div>
-            </button>
-          </Fragment>
-        ))}
-        </div>
-      )}
+                <div className="flex items-center justify-between md:justify-end gap-4 shrink-0">
+                  <ReviewerBadge reviewer={report.reviewer} compact />
+                  <span
+                    className="font-mono text-[14px] text-slate-blue transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  >
+                    →
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Report Reader Modal */}
       {activeReport && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeReport.title}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E293B]/45 p-4"
           onClick={() => setActiveReport(null)}
         >
           <div
-            className="w-full max-w-4xl max-h-[88vh] rounded-[10px] border border-[#303945] bg-[#151B23] flex flex-col shadow-2xl overflow-hidden"
+            className="paper-surface-strong flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-[6px]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-[#303945] px-6 py-5">
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2.5 font-mono text-[11px] text-[#ADB8C0]">
-                  <span className="text-[#D3FA83]">{activeReport.tag}</span>
+            <div className="flex items-start justify-between gap-4 border-b border-hairline px-6 py-5">
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center gap-2 font-mono text-[11px] text-ink-muted">
+                  <span
+                    className={`rounded-[3px] border px-2 py-0.5 font-medium ${
+                      TAG_STYLES[activeReport.tag]
+                    }`}
+                  >
+                    {activeReport.tag}
+                  </span>
                   <span>·</span>
                   <span>{activeReport.date}</span>
                 </div>
-                <h3 className="text-[22px] font-semibold text-[#F0F3EF]">
+                <h3 className="font-display text-[26px] font-medium tracking-[-0.015em] text-ink">
                   {activeReport.title}
                 </h3>
                 <ReviewerBadge reviewer={activeReport.reviewer} />
@@ -268,14 +311,13 @@ export function EngineeringReportsHub({ reports }: EngineeringReportsHubProps) {
               <button
                 type="button"
                 onClick={() => setActiveReport(null)}
-                aria-label="Close report"
-                className="rounded-[6px] border border-[#303945] p-1.5 text-[#ADB8C0] hover:text-[#F0F3EF] cursor-pointer"
+                aria-label="Close"
+                className="rounded-[4px] border border-ice p-1.5 text-slate-blue hover:bg-ice hover:text-ink cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Body */}
             <div className="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-6">
               <div className="report-prose">
                 <ReactMarkdown
@@ -299,24 +341,21 @@ export function EngineeringReportsHub({ reports }: EngineeringReportsHubProps) {
                 </ReactMarkdown>
               </div>
 
-              {/* Independent Reviewer Audit Box (GEMINI.md Section 15) */}
-              <div className="rounded-[8px] border border-[#303945] bg-[#0E1115] p-4 flex flex-col gap-3">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-2 font-mono text-[12px] text-[#D3FA83]">
-                    <ShieldCheck className="h-4 w-4" />
-                    <span>INDEPENDENT REVIEWER AUDIT (SECTION 15)</span>
-                  </div>
-                  <span className="font-mono text-[11px] text-[#ADB8C0]">
+              {/* Review Audit */}
+              <div className="border-t border-ice pt-5 flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[12px]">
+                  <span className="font-medium text-slate-blue">Review audit</span>
+                  <span className="text-ink-muted">
                     next_step: {activeReport.reviewer.recommended_next_step}
                   </span>
                 </div>
 
                 {activeReport.reviewer.evidence_checked.length > 0 && (
                   <div>
-                    <div className="font-mono text-[11px] text-[#ADB8C0] mb-1">
+                    <div className="font-mono text-[11px] text-ink-muted mb-1">
                       evidence_checked
                     </div>
-                    <ul className="list-disc pl-5 text-[13px] text-[#F0F3EF] space-y-0.5">
+                    <ul className="list-disc pl-5 text-[15px] text-ink space-y-0.5">
                       {activeReport.reviewer.evidence_checked.map((ev) => (
                         <li key={ev}>{ev}</li>
                       ))}
@@ -326,10 +365,10 @@ export function EngineeringReportsHub({ reports }: EngineeringReportsHubProps) {
 
                 {activeReport.reviewer.non_blocking_issues.length > 0 && (
                   <div>
-                    <div className="font-mono text-[11px] text-amber-300 mb-1">
+                    <div className="font-mono text-[11px] font-medium text-sand-ink mb-1">
                       non_blocking_issues
                     </div>
-                    <ul className="list-disc pl-5 text-[13px] text-[#ADB8C0] space-y-0.5">
+                    <ul className="list-disc pl-5 text-[15px] text-ink-body space-y-0.5">
                       {activeReport.reviewer.non_blocking_issues.map((issue) => (
                         <li key={issue}>{issue}</li>
                       ))}

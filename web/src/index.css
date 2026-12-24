@@ -1,65 +1,190 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Editorial serif + tabular monospace */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #0E1115;
-  --color-band: #10151C;
-  --color-surface: #151B23;
-  --color-pill: #202934;
-  --color-border: #303945;
-  --color-ink-primary: #F0F3EF;
-  --color-ink-secondary: #ADB8C0;
-  --color-lime: #D3FA83;
+  /* Dominant Pastel Blue anchor */
+  --color-pastel: #A7C7E7;
+  --color-ice: #D6E6F2;
+  --color-slate-blue: #3B5B7C;
+
+  /* Complementary muted semantic accents (with accessible darkened inks) */
+  --color-sage: #B8D8BA;
+  --color-sage-ink: #3D6B4A;
+  --color-peach: #F2C6B6;
+  --color-peach-ink: #8A4B38;
+  --color-lavender: #C9C0E3;
+  --color-lavender-ink: #544B7A;
+  --color-sand: #F0DFB8;
+  --color-sand-ink: #7A602B;
+
+  /* Neutral paper canvas & ink */
+  --color-canvas: #F4F7FB;
+  --color-surface: #FFFFFF;
+  --color-hairline: rgba(59, 91, 124, 0.14);
+  --color-ink: #1E293B;
+  --color-ink-body: #334155;
+  --color-ink-muted: #475569;
 }
 
 @layer base {
-  html {
-    background-color: #0E1115;
-    color: #F0F3EF;
-    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  html,
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.65;
+    font-optical-sizing: auto;
   }
 
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
   }
 
-  ::-webkit-scrollbar-track {
-    background: #0E1115;
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
-  ::-webkit-scrollbar-thumb {
-    background: #303945;
-    border-radius: 4px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: #465364;
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-slate-blue);
+    outline-offset: 2px;
   }
 }
 
-/* Markdown report prose styling */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Layered atmospheric pastel mesh + soft masked dot-grid */
+.editorial-canvas {
+  position: relative;
+  isolation: isolate;
+}
+
+.editorial-canvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background-color: #F4F7FB;
+  background-image:
+    radial-gradient(62% 52% at 6% 4%, rgba(167, 199, 231, 0.35), transparent 68%),
+    radial-gradient(56% 48% at 94% 8%, rgba(201, 192, 227, 0.28), transparent 66%),
+    radial-gradient(54% 48% at 90% 68%, rgba(242, 198, 182, 0.22), transparent 68%),
+    radial-gradient(56% 50% at 8% 92%, rgba(184, 216, 186, 0.22), transparent 68%);
+}
+
+.editorial-canvas::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgba(59, 91, 124, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 44%, #000 52%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 44%, #000 52%, transparent 100%);
+}
+
+/* Archival paper grain overlay (~2.5% opacity, CSS-only SVG data URI) */
+.editorial-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Frosted archival paper surfaces */
+.paper-nav {
+  background-color: rgba(244, 247, 251, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(59, 91, 124, 0.14);
+}
+
+.paper-surface {
+  background-color: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(59, 91, 124, 0.14);
+  box-shadow:
+    0 1px 2px rgba(30, 41, 59, 0.03),
+    0 10px 28px -18px rgba(59, 91, 124, 0.14);
+}
+
+.paper-surface-strong {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(59, 91, 124, 0.18);
+  box-shadow:
+    0 4px 12px rgba(30, 41, 59, 0.06),
+    0 20px 44px -20px rgba(30, 41, 59, 0.18);
+}
+
+.paper-subsurface {
+  background-color: rgba(244, 247, 251, 0.74);
+  border: 1px solid rgba(59, 91, 124, 0.13);
+}
+
+/* Editorial Markdown prose */
 .report-prose {
-  color: #ADB8C0;
-  font-size: 0.9375rem;
-  line-height: 1.7;
+  font-family: var(--font-serif);
+  color: var(--color-ink-body);
+  font-size: 1rem;
+  line-height: 1.68;
 }
 
 .report-prose h1,
 .report-prose h2,
 .report-prose h3 {
-  color: #F0F3EF;
-  font-weight: 600;
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  font-weight: 500;
   margin-top: 1.5rem;
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.6rem;
   letter-spacing: -0.02em;
 }
 
-.report-prose h1 { font-size: 1.5rem; }
-.report-prose h2 { font-size: 1.25rem; border-bottom: 1px solid #303945; padding-bottom: 0.35rem; }
-.report-prose h3 { font-size: 1.05rem; }
+.report-prose h1 {
+  font-size: 1.625rem;
+}
+
+.report-prose h2 {
+  font-size: 1.25rem;
+  border-bottom: 1px solid rgba(59, 91, 124, 0.14);
+  padding-bottom: 0.35rem;
+}
+
+.report-prose h3 {
+  font-size: 1.075rem;
+}
 
 .report-prose p {
   margin-bottom: 0.9rem;
@@ -67,64 +192,79 @@
 
 .report-prose ul,
 .report-prose ol {
-  margin-bottom: 1rem;
+  margin-bottom: 0.95rem;
   padding-left: 1.25rem;
 }
 
-.report-prose ul { list-style-type: disc; }
-.report-prose ol { list-style-type: decimal; }
+.report-prose ul {
+  list-style-type: disc;
+}
+
+.report-prose ol {
+  list-style-type: decimal;
+}
 
 .report-prose li {
   margin-bottom: 0.35rem;
 }
 
+.report-prose strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
 .report-prose code {
-  font-family: "Roboto Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
-  background-color: #202934;
-  color: #D3FA83;
-  padding: 0.125rem 0.375rem;
-  border-radius: 4px;
+  background-color: var(--color-ice);
+  color: var(--color-slate-blue);
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
 }
 
 .report-prose pre {
-  background-color: #0E1115;
-  border: 1px solid #303945;
-  border-radius: 8px;
-  padding: 0.9rem 1rem;
+  background-color: rgba(244, 247, 251, 0.85);
+  border: 1px solid rgba(59, 91, 124, 0.14);
+  border-radius: 5px;
+  padding: 0.85rem 1rem;
   overflow-x: auto;
   margin-bottom: 1rem;
 }
 
 .report-prose pre code {
   background: transparent;
-  color: #F0F3EF;
+  color: var(--color-ink);
   padding: 0;
 }
 
 .report-prose blockquote {
-  border-left: 3px solid #D3FA83;
-  padding-left: 1rem;
-  color: #F0F3EF;
+  border-left: 2px solid var(--color-peach-ink);
+  background-color: color-mix(in srgb, var(--color-peach) 20%, transparent);
+  padding: 0.65rem 0.95rem;
+  color: var(--color-ink);
+  font-style: italic;
   margin: 1rem 0;
 }
 
 .report-prose table {
+  display: block;
   width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
   margin-bottom: 1rem;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .report-prose th,
 .report-prose td {
-  border: 1px solid #303945;
+  border: 1px solid rgba(59, 91, 124, 0.14);
   padding: 0.5rem 0.75rem;
   text-align: left;
+  white-space: nowrap;
 }
 
 .report-prose th {
-  background-color: #202934;
-  color: #F0F3EF;
+  background-color: var(--color-ice);
+  color: var(--color-ink);
   font-weight: 600;
 }

@@ -62,6 +62,8 @@ export default function App() {
         traceEvents: res.trace,
         status: res.status,
         traceId: res.trace_id,
+        cached: res.cached,
+        routeIntent: res.route_intent,
       };
       setMessages((prev) => [...prev, assistantMsg]);
     } catch {
@@ -86,7 +88,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E1115] text-[#F0F3EF]">
+    <div className="editorial-canvas min-h-screen text-ink">
+      <div className="editorial-grain" aria-hidden="true" />
       <Navbar
         profile={siteConfig.profile}
         backendSource={backendSource}
@@ -97,6 +100,9 @@ export default function App() {
         <HeroEducation
           profile={siteConfig.profile}
           education={siteConfig.education}
+          contactLinks={siteConfig.contact.links}
+          projectCount={siteConfig.projects.length}
+          onOpenAssistant={() => setDrawerOpen(true)}
         />
 
         <PortfolioShowcase

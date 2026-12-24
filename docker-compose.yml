@@ -52,6 +52,12 @@ services:
       OLLAMA_REASONING_MODEL: ${OLLAMA_REASONING_MODEL:-qwen3:8b}
       MCP_RAG_URL: ${MCP_RAG_URL:-http://mcp-servers:8001/sse}
       MCP_OPS_URL: ${MCP_OPS_URL:-http://mcp-servers:8002/sse}
+      CHAT_CACHE_ENABLED: ${CHAT_CACHE_ENABLED:-true}
+      CHAT_CACHE_TTL_SECONDS: ${CHAT_CACHE_TTL_SECONDS:-300}
+      CHAT_CACHE_MAX_ENTRIES: ${CHAT_CACHE_MAX_ENTRIES:-256}
+    volumes:
+      - ./content:/app/content:ro
+      - ./logs:/app/logs
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

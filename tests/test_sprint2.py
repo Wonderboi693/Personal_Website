@@ -146,9 +146,12 @@ def test_api_health_and_chat_routes(monkeypatch: pytest.MonkeyPatch) -> None:
     assert health_resp.status_code == 200
     assert health_resp.json()["status"] == "ok"
 
-    chat_resp = client.post("/api/chat", json={"message": "Hi", "project_filter": None})
+    chat_resp = client.post(
+        "/api/chat",
+        json={"message": "Tell me about SwinPath", "project_filter": None},
+    )
     assert chat_resp.status_code == 200
     body = chat_resp.json()
-    assert body["answer"] == "Echo: Hi"
+    assert body["answer"] == "Echo: Tell me about SwinPath"
     assert body["status"] == "done"
     assert body["trace_id"] == "trace-123"

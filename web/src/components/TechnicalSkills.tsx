@@ -1,41 +1,51 @@
-import { Fragment } from 'react';
 import type { SkillDiscipline } from '../types/portfolio';
 
 interface TechnicalSkillsProps {
   skills: SkillDiscipline[];
 }
 
+const INDEX_ACCENTS = [
+  'text-slate-blue',
+  'text-lavender-ink',
+  'text-sage-ink',
+] as const;
+
 export function TechnicalSkills({ skills }: TechnicalSkillsProps) {
   return (
-    <section id="skills" className="mx-auto max-w-[1280px] px-6 md:px-20 pt-[54px] pb-[50px] flex flex-col gap-6">
-      <div className="flex flex-col gap-[7px]">
-        <span className="font-mono text-[12px] leading-[16px] text-[#D3FA83]">
-          04 / TOOLKIT
-        </span>
-        <h2 className="text-[34px] md:text-[41px] font-semibold leading-[1.17] tracking-[-0.0439em] text-[#F0F3EF]">
-          Technical skills
+    <section
+      id="skills"
+      className="mx-auto max-w-[1140px] px-5 py-12 md:px-10 md:py-16 flex flex-col gap-7"
+    >
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-3 font-mono text-[11px] tracking-[0.06em] text-slate-blue">
+          <span>04 / STACK</span>
+          <span className="h-px w-8 bg-pastel" aria-hidden="true" />
+        </div>
+        <h2 className="font-display text-[34px] md:text-[42px] font-medium leading-[1.1] tracking-[-0.025em] text-ink">
+          Technical stack
         </h2>
-        <p className="text-[15px] font-normal leading-[24px] text-[#ADB8C0]">
-          Methods and tools I use to build, evaluate, and document AI systems.
-        </p>
       </div>
 
-      <div className="rounded-[10px] border border-[#303945] bg-[#151B23] overflow-hidden">
+      <div className="paper-surface divide-y divide-hairline rounded-[6px] overflow-hidden">
         {skills.map((skill, idx) => (
-          <Fragment key={skill.index}>
-            {idx > 0 && <div className="h-px w-full bg-[#303945]" />}
-            <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-5 px-[22px] py-[14px]">
-              <span className="font-mono text-[12px] leading-[18px] text-[#D3FA83] shrink-0">
-                {skill.index}
-              </span>
-              <span className="md:w-[253px] shrink-0 text-[15px] font-semibold leading-[22px] text-[#F0F3EF]">
-                {skill.discipline}
-              </span>
-              <span className="text-[14px] font-normal leading-[21px] text-[#ADB8C0]">
-                {skill.items}
-              </span>
-            </div>
-          </Fragment>
+          <div
+            key={skill.index}
+            className="grid grid-cols-1 gap-2 px-5 py-5 md:grid-cols-[44px_230px_minmax(0,1fr)] md:items-baseline md:gap-6 md:px-8 hover:bg-white/60 transition-colors"
+          >
+            <span
+              className={`font-mono text-[12px] font-medium ${
+                INDEX_ACCENTS[idx % INDEX_ACCENTS.length]
+              }`}
+            >
+              {skill.index}
+            </span>
+            <span className="font-display text-[19px] font-medium text-ink">
+              {skill.discipline}
+            </span>
+            <span className="font-mono text-[13px] leading-[1.7] text-ink-body">
+              {skill.items}
+            </span>
+          </div>
         ))}
       </div>
     </section>

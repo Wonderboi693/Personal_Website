@@ -1,4 +1,3 @@
-import { CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
 import type { ReviewerVerdict } from '../types/portfolio';
 
 interface ReviewerBadgeProps {
@@ -7,39 +6,27 @@ interface ReviewerBadgeProps {
 }
 
 const VERDICT_STYLES = {
-  pass: {
-    pill: 'border-[#D3FA83]/40 bg-[#D3FA83]/10 text-[#D3FA83]',
-    Icon: CheckCircle2,
-  },
-  uncertain: {
-    pill: 'border-amber-400/40 bg-amber-400/10 text-amber-300',
-    Icon: AlertTriangle,
-  },
-  fail: {
-    pill: 'border-red-400/40 bg-red-400/10 text-red-300',
-    Icon: XCircle,
-  },
+  pass: 'border-sage bg-sage/35 text-sage-ink',
+  uncertain: 'border-sand bg-sand/50 text-sand-ink',
+  fail: 'border-peach bg-peach/45 text-peach-ink',
 } as const;
 
 export function ReviewerBadge({ reviewer, compact = false }: ReviewerBadgeProps) {
-  const style = VERDICT_STYLES[reviewer.verdict];
-  const Icon = style.Icon;
-
   return (
-    <div className="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] leading-[14px]">
+    <div className="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] leading-none text-ink-muted">
       <span
-        className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-1 uppercase ${style.pill}`}
+        className={`rounded-[3px] border px-1.5 py-0.5 font-medium uppercase ${
+          VERDICT_STYLES[reviewer.verdict]
+        }`}
       >
-        <Icon className="h-3 w-3" />
-        <span>{reviewer.verdict}</span>
+        {reviewer.verdict}
       </span>
-      <span className="rounded-[4px] bg-[#202934] px-2 py-1 text-[#F0F3EF]">
-        score: {reviewer.score.toFixed(2)}
-      </span>
+      <span className="text-ink">{reviewer.score.toFixed(2)}</span>
       {!compact && (
-        <span className="rounded-[4px] bg-[#202934] px-2 py-1 text-[#ADB8C0]">
-          trace: {reviewer.trace_id}
-        </span>
+        <>
+          <span aria-hidden="true">·</span>
+          <span>{reviewer.trace_id}</span>
+        </>
       )}
     </div>
   );

@@ -7,17 +7,16 @@ function ensureMermaidInit() {
   if (mermaidInitialized) return;
   mermaid.initialize({
     startOnLoad: false,
-    theme: 'dark',
+    theme: 'base',
     themeVariables: {
-      darkMode: true,
-      background: '#0E1115',
-      primaryColor: '#151B23',
-      primaryTextColor: '#F0F3EF',
-      primaryBorderColor: '#303945',
-      lineColor: '#D3FA83',
-      secondaryColor: '#202934',
-      tertiaryColor: '#10151C',
-      fontFamily: 'Inter, sans-serif',
+      background: '#F7FAFC',
+      primaryColor: '#D6E6F2',
+      primaryTextColor: '#1E293B',
+      primaryBorderColor: '#3B5B7C',
+      lineColor: '#3B5B7C',
+      secondaryColor: '#A7C7E7',
+      tertiaryColor: '#FFFFFF',
+      fontFamily: '"Source Serif 4", Georgia, "Times New Roman", serif',
     },
   });
   mermaidInitialized = true;
@@ -56,7 +55,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
 
   if (error) {
     return (
-      <pre className="rounded-[8px] border border-[#303945] bg-[#0E1115] p-3 font-mono text-[12px] text-amber-400 overflow-x-auto">
+      <pre className="rounded-[4px] border border-sand bg-sand/30 p-3 font-mono text-[12px] text-sand-ink overflow-x-auto">
         {chart}
       </pre>
     );
@@ -64,7 +63,7 @@ export function MermaidDiagram({ chart }: MermaidDiagramProps) {
 
   return (
     <div
-      className="my-4 flex justify-center overflow-x-auto rounded-[8px] border border-[#303945] bg-[#0E1115] p-4"
+      className="paper-subsurface my-4 flex justify-center overflow-x-auto rounded-[4px] p-4"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );

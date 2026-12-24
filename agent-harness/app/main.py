@@ -25,6 +25,9 @@ DEFAULT_CORS_ORIGIN_REGEX = r"^https://.*\.vercel\.app$"
 def _parse_cors_origins() -> list[str]:
     raw = os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS)
     origins = [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]
+    frontend_origin = os.getenv("FRONTEND_ORIGIN", "").strip().rstrip("/")
+    if frontend_origin and frontend_origin not in origins:
+        origins.append(frontend_origin)
     return origins or ["http://localhost:3000", "http://localhost:5173"]
 
 

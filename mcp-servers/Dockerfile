@@ -9,6 +9,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY mcp-servers ./mcp-servers
+COPY content ./content
 RUN chmod +x /app/mcp-servers/entrypoint.sh
 
 ENV PYTHONUNBUFFERED=1 \

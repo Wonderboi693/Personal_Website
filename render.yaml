@@ -1,0 +1,58 @@
+services:
+  - type: web
+    name: agent-harness
+    runtime: docker
+    region: singapore
+    plan: free
+    dockerfilePath: ./agent-harness/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_REASONING_MODEL
+        value: gemini-helium
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-helium
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://.*\.vercel\.app$
+      - key: MCP_HOST
+        fromService:
+          type: pserv
+          name: mcp-servers
+          property: host
+      - key: AGENT_MAX_STEPS
+        value: "8"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CHAT_CACHE_ENABLED
+        value: "true"
+      - key: CHAT_CACHE_TTL_SECONDS
+        value: "300"
+      - key: CHAT_CACHE_MAX_ENTRIES
+        value: "256"
+
+  - type: pserv
+    name: mcp-servers
+    runtime: docker
+    region: singapore
+    plan: starter
+    dockerfilePath: ./mcp-servers/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-2
+      - key: MCP_RAG_PORT
+        value: "8001"
+      - key: MCP_OPS_PORT
+        value: "8002"

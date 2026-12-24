@@ -19,9 +19,10 @@ class MCPManager:
         ops_url: str | None = None,
         timeout: float = 10.0,
     ) -> None:
+        mcp_host = os.environ.get("MCP_HOST", "mcp-servers").strip() or "mcp-servers"
         self.servers: dict[str, str] = {
-            "rag": rag_url or os.environ.get("MCP_RAG_URL") or "http://mcp-servers:8001/sse",
-            "ops": ops_url or os.environ.get("MCP_OPS_URL") or "http://mcp-servers:8002/sse",
+            "rag": rag_url or os.environ.get("MCP_RAG_URL") or f"http://{mcp_host}:8001/sse",
+            "ops": ops_url or os.environ.get("MCP_OPS_URL") or f"http://{mcp_host}:8002/sse",
         }
         self.timeout = timeout
         self._tool_routes: dict[str, str] = {}
